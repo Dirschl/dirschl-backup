@@ -3,7 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 : "${DIRSCHL_BACKUP_SIGNING_IDENTITY:?Set the Developer ID Application identity}"
-: "${DIRSCHL_BACKUP_NOTARY_PROFILE:?Set the notarytool Keychain profile}"
+notary_profile="${DIRSCHL_BACKUP_NOTARY_PROFILE:-}"
+notarized_app="${1:-}"
+if [[ -z "$notarized_app" && -z "$notary_profile" ]]; then
+    printf '%s\n' 'Set DIRSCHL_BACKUP_NOTARY_PROFILE or pass an app already notarized through Xcode.' >&2
+    exit 1
+fi
 
 project="$PWD"
 product_url='https://www.dirschl.com/app/dirschl-backup/'
@@ -31,16 +36,10 @@ app="$stage/build/DIRSCHL Backup.app"
 artifacts="$stage/artifacts"
 /bin/mkdir -p "$artifacts"
 
-DIRSCHL_BACKUP_DISTRIBUTION=1 \
-DIRSCHL_BACKUP_BUNDLE="$app" \
-DIRSCHL_BACKUP_UPDATE_FEED="$feed_url" \
-DIRSCHL_BACKUP_UPDATE_PUBLIC_KEY="$public_key" \
-    ./build.sh
-
 notarize() {
     local artifact="$1"
     local report="$2"
-    /usr/bin/xcrun notarytool submit "$artifact" --keychain-profile "$DIRSCHL_BACKUP_NOTARY_PROFILE" \
+    /usr/bin/xcrun notarytool submit "$artifact" --keychain-profile "$notary_profile" \
         --wait --output-format json > "$report"
     if [[ "$(/usr/bin/plutil -extract status raw -o - "$report")" != Accepted ]]; then
         /bin/cat "$report" >&2
@@ -48,9 +47,23 @@ notarize() {
     fi
 }
 
-/usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$stage/notary-app.zip"
-notarize "$stage/notary-app.zip" "$artifacts/notarization-app.json"
-/usr/bin/xcrun stapler staple "$app"
+if [[ -n "$notarized_app" ]]; then
+    /usr/bin/ditto "$notarized_app" "$app"
+else
+    DIRSCHL_BACKUP_DISTRIBUTION=1 \
+    DIRSCHL_BACKUP_BUNDLE="$app" \
+    DIRSCHL_BACKUP_UPDATE_FEED="$feed_url" \
+    DIRSCHL_BACKUP_UPDATE_PUBLIC_KEY="$public_key" \
+        ./build.sh
+    /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$stage/notary-app.zip"
+    notarize "$stage/notary-app.zip" "$artifacts/notarization-app.json"
+    /usr/bin/xcrun stapler staple "$app"
+fi
+plist="$app/Contents/Info.plist"
+[[ "$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$plist")" == "$version" ]]
+[[ "$(/usr/bin/plutil -extract SUFeedURL raw -o - "$plist")" == "$feed_url" ]]
+[[ "$(/usr/bin/plutil -extract SUPublicEDKey raw -o - "$plist")" == "$public_key" ]]
+/usr/bin/codesign --verify --deep --strict "$app"
 /usr/bin/xcrun stapler validate "$app"
 /usr/sbin/spctl --assess --type execute --verbose "$app"
 
@@ -61,9 +74,20 @@ dmg_root="$stage/disk-image"
 dmg="$artifacts/DIRSCHL-Backup.dmg"
 /usr/bin/hdiutil create -quiet -volname 'DIRSCHL Backup' -fs HFS+ -format UDZO -srcfolder "$dmg_root" "$dmg"
 /usr/bin/codesign --force --sign "$DIRSCHL_BACKUP_SIGNING_IDENTITY" --timestamp "$dmg"
-notarize "$dmg" "$artifacts/notarization-dmg.json"
-/usr/bin/xcrun stapler staple "$dmg"
-/usr/bin/xcrun stapler validate "$dmg"
+if [[ -n "$notary_profile" ]]; then
+    notarize "$dmg" "$artifacts/notarization-dmg.json"
+    /usr/bin/xcrun stapler staple "$dmg"
+    /usr/bin/xcrun stapler validate "$dmg"
+fi
+
+mount_point="$stage/mount"
+/bin/mkdir "$mount_point"
+/usr/bin/hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount_point" "$dmg"
+trap '/usr/bin/hdiutil detach -quiet "$mount_point" || true; /bin/rm -rf "$stage"' EXIT
+/usr/bin/xcrun stapler validate "$mount_point/DIRSCHL Backup.app"
+/usr/sbin/spctl --assess --type execute --verbose "$mount_point/DIRSCHL Backup.app"
+/usr/bin/hdiutil detach -quiet "$mount_point"
+trap '/bin/rm -rf "$stage"' EXIT
 
 update="$artifacts/DIRSCHL-Backup-$version-update.zip"
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$update"
