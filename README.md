@@ -4,7 +4,7 @@ Native Mac-App für Website-Sicherungen, Dateitransfers und geführte WordPress-
 
 [Produktseite](https://www.dirschl.com/app/dirschl-backup/) · [Mac-Download](https://github.com/Dirschl/dirschl-backup/releases) · [English](README.en.md)
 
-DIRSCHL Backup ist kostenlos verfügbar. Der eigene Quellcode steht unter der [GNU GPLv3](LICENSE). Die offizielle Mac-Version benötigt Apple Silicon und macOS 14 oder neuer. Ziehe DIRSCHL Backup aus dem Disk-Image in den Programme-Ordner. Über **DIRSCHL Backup → Nach Updates suchen** findest du neue offizielle Versionen.
+DIRSCHL Backup ist kostenlos verfügbar. Der eigene Quellcode steht unter der [GNU GPLv3](LICENSE). Die offizielle Mac-Version benötigt Apple Silicon und macOS 14 oder neuer. Entpacke die ZIP-Datei und ziehe DIRSCHL Backup in den Programme-Ordner. Über **DIRSCHL Backup → Nach Updates suchen** findest du neue offizielle Versionen.
 
 Ein Profil verbindet Dateizugang, Datenbankexport, Ausschlüsse und Zeitplan. Jeder erfolgreiche gemeinsame Lauf speichert Dateien und SQL-Export. Pro Profil stehen ein verschlüsseltes Archiv und lesbare Sicherungsordner zur Auswahl.
 

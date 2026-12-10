@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix='dirschl-unicode-test-') as name:
 
     with patch.dict(os.environ, {'DIRSCHL_BACKUP_WORK_DIR':str(root/'work'),'RESTIC_CACHE_DIR':str(root/'cache')}), \
          patch.object(engine,'direct_key',return_value='test-only'), \
-         patch.object(engine,'direct_inventory',side_effect=lambda *_:selected.copy()), \
+         patch.object(engine,'direct_inventory',side_effect=lambda *_, **__: selected.copy()), \
          patch.object(engine,'direct_response',side_effect=connector), \
          patch.object(engine,'progress'):
         for encrypted in (False, True):

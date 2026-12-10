@@ -8,6 +8,6 @@ DIRSCHL Backup maintains incremental backup snapshots for multiple websites, inc
 
 The app checks WordPress core files against official checksums. Install ClamAV separately to scan backups locally. The official Mac download supports signed updates from the app menu.
 
-Requires Apple Silicon and macOS 14 or later. Open the DMG and drag DIRSCHL Backup into Applications. For build instructions and third-party components, see the [German documentation](README.md).
+Requires Apple Silicon and macOS 14 or later. Extract the ZIP and drag DIRSCHL Backup into Applications. For build instructions and third-party components, see the [German documentation](README.md).
 
 The source code of DIRSCHL Backup is licensed under [GPLv3](LICENSE).

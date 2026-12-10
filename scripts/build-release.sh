@@ -66,31 +66,42 @@ plist="$app/Contents/Info.plist"
 /usr/bin/codesign --verify --deep --strict "$app"
 /usr/bin/xcrun stapler validate "$app"
 /usr/sbin/spctl --assess --type execute --verbose "$app"
+check_helper() {
+    printf 'Checking that %s starts\n' "${1##*/}"
+    /usr/bin/perl -e 'alarm 15; exec @ARGV or die "Cannot start $ARGV[0]: $!\n"' "$@"
+}
+check_helper "$app/Contents/Helpers/restic" version
+check_helper "$app/Contents/Helpers/python3" --version
 
-dmg_root="$stage/disk-image"
-/bin/mkdir "$dmg_root"
-/usr/bin/ditto "$app" "$dmg_root/DIRSCHL Backup.app"
-/bin/ln -s /Applications "$dmg_root/Applications"
-dmg="$artifacts/DIRSCHL-Backup.dmg"
-/usr/bin/hdiutil create -quiet -volname 'DIRSCHL Backup' -fs HFS+ -format UDZO -srcfolder "$dmg_root" "$dmg"
-/usr/bin/codesign --force --sign "$DIRSCHL_BACKUP_SIGNING_IDENTITY" --timestamp "$dmg"
+dmg=''
 if [[ -n "$notary_profile" ]]; then
+    dmg_root="$stage/disk-image"
+    /bin/mkdir "$dmg_root"
+    /usr/bin/ditto "$app" "$dmg_root/DIRSCHL Backup.app"
+    /bin/ln -s /Applications "$dmg_root/Applications"
+    dmg="$artifacts/DIRSCHL-Backup.dmg"
+    /usr/bin/hdiutil create -quiet -volname 'DIRSCHL Backup' -fs HFS+ -format UDZO -srcfolder "$dmg_root" "$dmg"
+    /usr/bin/codesign --force --sign "$DIRSCHL_BACKUP_SIGNING_IDENTITY" --timestamp "$dmg"
     notarize "$dmg" "$artifacts/notarization-dmg.json"
     /usr/bin/xcrun stapler staple "$dmg"
     /usr/bin/xcrun stapler validate "$dmg"
+    /usr/sbin/spctl --assess --type open --context context:primary-signature --verbose "$dmg"
+
+    mount_point="$stage/mount"
+    /bin/mkdir "$mount_point"
+    /usr/bin/hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount_point" "$dmg"
+    trap '/usr/bin/hdiutil detach -quiet "$mount_point" || true; /bin/rm -rf "$stage"' EXIT
+    /usr/bin/xcrun stapler validate "$mount_point/DIRSCHL Backup.app"
+    /usr/sbin/spctl --assess --type execute --verbose "$mount_point/DIRSCHL Backup.app"
+    /usr/bin/hdiutil detach -quiet "$mount_point"
+    trap '/bin/rm -rf "$stage"' EXIT
 fi
 
-mount_point="$stage/mount"
-/bin/mkdir "$mount_point"
-/usr/bin/hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mount_point" "$dmg"
-trap '/usr/bin/hdiutil detach -quiet "$mount_point" || true; /bin/rm -rf "$stage"' EXIT
-/usr/bin/xcrun stapler validate "$mount_point/DIRSCHL Backup.app"
-/usr/sbin/spctl --assess --type execute --verbose "$mount_point/DIRSCHL Backup.app"
-/usr/bin/hdiutil detach -quiet "$mount_point"
-trap '/bin/rm -rf "$stage"' EXIT
-
-update="$artifacts/DIRSCHL-Backup-$version-update.zip"
+update="$artifacts/DIRSCHL-Backup.zip"
 /usr/bin/ditto -c -k --sequesterRsrc --keepParent "$app" "$update"
+/usr/bin/ditto -x -k "$update" "$stage/zip-check"
+/usr/bin/xcrun stapler validate "$stage/zip-check/DIRSCHL Backup.app"
+/usr/sbin/spctl --assess --type execute --verbose "$stage/zip-check/DIRSCHL Backup.app"
 plugin='dirschl-backup-connector'
 /usr/bin/ditto "$project/wordpress/$plugin" "$stage/$plugin"
 /usr/bin/install -m 0644 "$project/LICENSE" "$stage/$plugin/LICENSE"
@@ -110,7 +121,7 @@ if [[ -f "$project/CHANGELOG.md" ]]; then
       index($0, "## " version " ") == 1 || $0 == "## " version { show=1; next }
       show && /^## / { exit }
       show { print }
-    ' "$project/CHANGELOG.md" > "$update_files/DIRSCHL-Backup-$version-update.md"
+    ' "$project/CHANGELOG.md" > "$update_files/DIRSCHL-Backup.md"
 fi
 
 "$sparkle/bin/generate_appcast" --account "$sparkle_account" --maximum-deltas 0 \
@@ -118,7 +129,9 @@ fi
     --link "$product_url" --embed-release-notes -o "$artifacts/appcast.xml" "$update_files"
 (
     cd "$artifacts"
-    /usr/bin/shasum -a 256 DIRSCHL-Backup.dmg "DIRSCHL-Backup-$version-update.zip" "$plugin.zip" appcast.xml > SHA256SUMS
+    files=("${update##*/}" "$plugin.zip" appcast.xml)
+    if [[ -n "$dmg" ]]; then files+=("${dmg##*/}"); fi
+    /usr/bin/shasum -a 256 "${files[@]}" > SHA256SUMS
 )
 /bin/mv "$artifacts" "$release"
 printf 'Prepared release artifacts in %s\n' "$release"
