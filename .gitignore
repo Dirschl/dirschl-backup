@@ -1,0 +1,11 @@
+.build/
+App/
+__pycache__/
+.DS_Store
+.agents/
+.codex/
+.aws/
+publishing/
+filezilla-funktionsvergleich.html
+wordpress/*.zip
+wordpress/dirschl-ai-media/

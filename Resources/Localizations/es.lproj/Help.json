@@ -1,0 +1,152 @@
+{
+  "start": {
+    "introduction": "Un perfil reúne el acceso a los archivos de un sitio, la exportación opcional de su base de datos y el destino de las copias.",
+    "steps": [
+      "En la barra lateral, elige **Perfiles → Nuevo perfil** y escribe un nombre reconocible. El mismo menú permite importar perfiles del Gestor de sitios de FileZilla.",
+      "Selecciona el perfil y abre **Perfil**. Configura los archivos, la base de datos y el destino. Comprueba la conexión y pulsa **Hacer copia ahora**.",
+      "Si varios dominios usan la misma cuenta de alojamiento, haz clic derecho en un perfil y elige **Duplicar perfil**. Adapta la copia al nuevo dominio. Para cambiar el orden, arrastra un perfil por encima o por debajo de otro."
+    ],
+    "note": "Usa **Exportar espacio de trabajo** para guardar una copia de la configuración en un archivo JSON. Para volver a cargar el archivo, elige **Importar espacio de trabajo**. Las contraseñas se guardan por separado en el llavero de macOS."
+  },
+  "destination": {
+    "introduction": "El destino predeterminado se usa en los perfiles sin destino propio. Elige un disco accesible con espacio libre suficiente.",
+    "steps": [
+      "Abre **Destino** en la barra lateral y selecciona una carpeta en el Mac, una SSD externa o un NAS montado. La aplicación crea una carpeta por sitio.",
+      "En **Perfil → Alcance de la copia**, puedes elegir otro destino o vincular una carpeta existente. Finder puede leer las copias en carpeta. Los archivos cifrados requieren la contraseña configurada en **Destino**."
+    ],
+    "note": "Guarda la contraseña del archivo en otro lugar seguro. La necesitarás para abrir o restaurar copias cifradas, incluso en otro Mac."
+  },
+  "connection": {
+    "introduction": "El acceso a archivos determina cómo DIRSCHL Backup lee la carpeta de tu sitio en el servidor.",
+    "steps": [
+      "Elige **HTTPS Stream** si tu alojamiento puede ejecutar PHP. Escribe la URL HTTPS final de la carpeta. Exporta el conector y súbelo con su nombre original a esa carpeta exacta, o usa **Subir conector** con un acceso SSH o FTPS guardado. Pulsa **Comprobar instalación**.",
+      "Elige **SSH con rsync** si el proveedor admite ambos. Indica el host o alias, el usuario SSH y la ruta absoluta. En **FTP con TLS**, usa las credenciales FTPS de tu proveedor. **Carpeta local** copia una carpeta del Mac.",
+      "Para **SFTP**, indica el usuario SSH, la clave o el alias SSH y la ruta absoluta. El acceso SFTP basta para los archivos. Puedes configurar la exportación SQL por separado con el plugin de WordPress.",
+      "Para WebDAV, indica la URL HTTPS, el usuario y, si hace falta, la carpeta inicial. Para S3, indica la URL HTTPS del bucket, la región, el ID de la clave de acceso y un prefijo opcional. Guarda el secreto en el llavero y pulsa **Comprobar conexión**. Abre ambos accesos en **Archivos**."
+    ],
+    "note": "Para copiar archivos al servidor o editarlos mediante HTTPS, permite las subidas, transfiere el conector actualizado y vuelve a comprobar la instalación."
+  },
+  "database": {
+    "introduction": "Una copia completa de WordPress incluye los archivos del sitio y una exportación SQL separada.",
+    "steps": [
+      "Para **WordPress por HTTPS**, instala el plugin DIRSCHL Backup Connector. En WordPress, crea un usuario con el rol DIRSCHL Backup y una contraseña de aplicación. Introduce la URL, el usuario y la contraseña en la aplicación y guarda la contraseña.",
+      "**WordPress automático por SSH** lee la configuración de base de datos del sitio y necesita SSH y WP-CLI. También puedes usar una conexión propia o un archivo SQL existente. Selecciona **Solo archivos** si no necesitas SQL.",
+      "La exportación SQL por SSH también funciona si usas HTTPS Stream, SFTP o FTPS para los archivos. En **Acceso SSH a la base de datos**, indica el servidor, el usuario y la ruta absoluta del sitio, o reutiliza un acceso SSH existente. El servidor necesita PHP 8 con mysqli y mariadb-dump."
+    ],
+    "note": "El conector de archivos PHP y el plugin de base de datos tienen funciones distintas. **Comprobar conexión** muestra ambas comprobaciones por separado."
+  },
+  "scope": {
+    "introduction": "Los perfiles nuevos copian toda la carpeta seleccionada del sitio. Ajusta la selección en **Alcance de la copia**.",
+    "steps": [
+      "Pulsa **Cargar carpetas** y desmarca las que quieras excluir. En **Patrones de exclusión avanzados**, añade rutas o patrones, como `*.bak`.",
+      "Elige el formato y, si hace falta, un destino propio. Antes de la copia manual, usa **BD** y **Archivos** en la cabecera del perfil."
+    ],
+    "note": "El contenido configurado determina la selección inicial. En perfiles antiguos sin esa opción, se sugieren solo archivos si existe un SQL compatible de menos de cinco días."
+  },
+  "check": {
+    "introduction": "Comprueba la conexión antes de la primera copia completa para encontrar errores de ruta o contraseña.",
+    "steps": [
+      "Pulsa **Comprobar conexión** al final del perfil. La aplicación comprueba por separado el acceso a los archivos y la exportación de base de datos configurada.",
+      "Si falla, revisa el host, el usuario, el protocolo y la ruta. Para HTTPS, verifica la URL final y la instalación. Si falla la base de datos, revisa el rol de WordPress y la contraseña de aplicación."
+    ],
+    "note": "El tamaño de archivos indicado es una estimación anterior a la compresión. Úsalo para calcular el espacio libre necesario."
+  },
+  "backup": {
+    "introduction": "**Hacer copia ahora** inicia una copia del perfil seleccionado. Puedes seguir usando otros perfiles y el explorador de archivos.",
+    "steps": [
+      "Elige qué copiar y arranca la tarea. La barra lateral muestra primero un indicador de inicio y después el avance. En la cabecera se ven la fase, la velocidad y el tiempo restante si se conoce.",
+      "**Pausar** interrumpe el proceso. **Reanudar** reutiliza los archivos completos y una exportación SQL compatible y verificada. Cuando termine, la copia aparece en **Archivos → Copia**."
+    ],
+    "note": "Una tarea incompleta pasa a ser un punto restaurable al finalizar correctamente."
+  },
+  "batch": {
+    "introduction": "**Copiar todos** inicia en paralelo los perfiles configurados e incluidos. El botón está abajo en la barra lateral.",
+    "steps": [
+      "Comprueba que cada perfil tenga destino y formato de archivo. Pulsa **Copiar todos** y observa el progreso de cada perfil en su fila.",
+      "Desactiva **Copia automática** en **Alcance → Programación** para omitir el perfil en los inicios en grupo y en el horario. Inícialo manualmente cuando lo necesites."
+    ],
+    "note": "Solo un proceso puede escribir en un archivo de copia compartido en cada momento."
+  },
+  "files": {
+    "introduction": "En **Archivos**, el Mac o una copia está a la izquierda y el servidor a la derecha. Cada árbol se muestra u oculta por separado.",
+    "steps": [
+      "Abre las carpetas necesarias. Arrastra archivos entre las listas o usa las flechas del separador. Las operaciones disponibles dependen del acceso configurado.",
+      "Con el menú contextual puedes cambiar nombres y añadir carpetas a favoritos. Haz clic en un favorito para abrirlo o arrastra archivos encima. Si tu conexión lo permite, abre un archivo del servidor en un editor local."
+    ],
+    "note": "Cambia de **Copia** a **Mac** para trabajar con archivos locales."
+  },
+  "restore": {
+    "introduction": "En **Perfil → Restaurar**, elige la copia que contiene los archivos o la base de datos que necesitas.",
+    "steps": [
+      "Carga las copias disponibles. Para abrir una copia cifrada, necesitas la contraseña del archivo.",
+      "Usa la **flecha hacia abajo** para guardar la copia en una carpeta nueva del Mac. Según el alcance de la copia, contiene `site/` y `database.sql`. Haz los cambios en esa carpeta.",
+      "Usa la **flecha hacia arriba** para abrir la copia en **Archivos → Copia de seguridad**. Comprueba la carpeta del servidor a la derecha y copia los archivos o carpetas que necesites. Debes tener permiso de escritura en el destino."
+    ],
+    "note": "Importa `database.sql` en la base de datos de destino con una herramienta de bases de datos. Comprueba antes el servidor y el nombre de la base y, si hace falta, actualiza después la conexión del sitio.",
+    "symbols": {
+      "security": "Ejecuta las comprobaciones de seguridad disponibles para esta copia.",
+      "local": "Abre una copia de trabajo local en el navegador. WordPress y Matomo requieren una copia con archivos y base de datos.",
+      "online": "Abre la dirección web del perfil en el navegador predeterminado.",
+      "transfer": "Abre la copia como origen para transferir los archivos y carpetas que selecciones.",
+      "save": "Guarda los archivos, la exportación SQL o ambos en una carpeta local nueva.",
+      "delete": "Elimina la copia seleccionada. La app pide confirmación antes de eliminar la más reciente o todas."
+    }
+  },
+  "schedule": {
+    "introduction": "El servicio opcional en segundo plano comprueba a intervalos qué perfiles deben copiarse. Puede funcionar con la aplicación cerrada si has iniciado sesión en macOS.",
+    "steps": [
+      "Abre **Perfil → Alcance de la copia → Programación**. Activa la copia automática y elige qué copiar y cada cuántos días. Debajo se indican la última copia y la próxima.",
+      "En **Ajustes → Copias automáticas** puedes configurar el intervalo predeterminado y activar el servicio para hacer copias con la aplicación cerrada. Autorízalo en macOS si se solicita.",
+      "Mantén el destino montado y permite que el servicio lea del llavero las credenciales necesarias. Los perfiles excluidos o en pausa se omiten."
+    ],
+    "note": "Usa **Hacer copia ahora** para decidir cuándo se copia un perfil concreto."
+  },
+  "groups": {
+    "introduction": "Organiza los perfiles por cliente o proyecto en la barra lateral compacta.",
+    "steps": [
+      "Arrastra el encabezado de un grupo sobre o bajo otro. La app conserva el orden y lo exporta con el espacio de trabajo.",
+      "En **Resumen**, arrastra los encabezados de columna y revisa el espacio por perfil y el total, los estados y las próximas copias."
+    ],
+    "note": "Los perfiles compatibles también permiten abrir el sitio localmente o en línea. Las copias vencidas se marcan en rojo."
+  },
+  "compare": {
+    "introduction": "Compara una copia con el sitio activo y actúa sobre archivos concretos.",
+    "steps": [
+      "Elige la copia a la izquierda y activa **Sync** para abrir la misma ruta en el servidor y resaltar las diferencias.",
+      "Filtra la carpeta actual o busca también en subcarpetas. Pulsa Espacio para previsualizar y consulta la cola para seguir las transferencias."
+    ],
+    "note": "Con acceso de escritura compatible, la edición de una copia local devuelve los cambios guardados al servidor mientras la app sigue abierta."
+  },
+  "trash": {
+    "introduction": "La papelera del servidor conserva archivos eliminados durante un tiempo limitado.",
+    "steps": [
+      "Abre **Perfil → Papelera** o el menú contextual del perfil para restaurar, descargar o eliminar definitivamente.",
+      "Configura la carpeta, la retención, la capacidad total y el tamaño máximo por archivo. Usa una carpeta privada fuera del sitio público si el proveedor lo permite."
+    ],
+    "note": "La papelera requiere un acceso de escritura compatible. Revisa el aviso al eliminar."
+  },
+  "security": {
+    "introduction": "Comprueba una copia local en **Seguridad**. El escudo abre el resultado.",
+    "steps": [
+      "Activa ClamAV o inicia un análisis manual. En WordPress puedes cotejar el núcleo con las sumas oficiales.",
+      "Revisa las rutas y guarda los hallazgos en cuarentena local. Una reparación del núcleo modifica el servidor activo. Crea y comprueba una copia nueva después."
+    ],
+    "note": "Azul indica pendiente, verde indica revisión completa superada, naranja indica archivos grandes omitidos y rojo requiere atención."
+  },
+  "keys": {
+    "introduction": "Guarda notas confidenciales cifradas de forma local.",
+    "steps": [
+      "En **Perfil → Notas** guarda datos de ese sitio.",
+      "En la barra lateral compacta, elige **Keys → + Key**. Pon nombre, grupo y notas. Dentro del grupo, el orden alfabético inicial se puede cambiar arrastrando."
+    ],
+    "note": "Para trasladar estos datos a otro Mac, utiliza la transferencia de datos."
+  },
+  "transfer": {
+    "introduction": "Traslada credenciales, notas, claves y, opcionalmente, la contraseña del archivo.",
+    "steps": [
+      "En **Ajustes → Transferencia de datos**, elige exportar y marca grupos o valores. Conserva el cifrado y define una contraseña. El texto sin cifrar requiere confirmación.",
+      "En el otro Mac abre la importación, introduce la contraseña y revisa qué valores se añadirán o reemplazarán."
+    ],
+    "note": "Los archivos de claves SSH y su configuración se trasladan por separado."
+  }
+}

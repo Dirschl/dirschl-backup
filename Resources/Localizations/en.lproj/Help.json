@@ -1,0 +1,152 @@
+{
+  "start": {
+    "introduction": "A profile brings together a website’s file access, optional database export, and backup destination.",
+    "steps": [
+      "Choose **Profiles → New Profile** in the sidebar and give the site a recognizable name. The same menu imports profiles from FileZilla Site Manager.",
+      "Select the profile and open **Profile**. Configure file access, the database, and the destination. Check the connection, then choose **Back Up Now** for the first run.",
+      "If several domains use the same hosting account, right-click a profile and choose **Duplicate Profile**. Update the copy for the new domain. To change the order, drag the profile above or below another one."
+    ],
+    "note": "The workspace saves your views and profiles. Use **Settings → Data Transfer** to move credentials, encrypted profile notes and Keys to another Mac."
+  },
+  "destination": {
+    "introduction": "The default destination applies to profiles without a custom one. Choose a reachable drive with enough free space.",
+    "steps": [
+      "Open **Destination** in the sidebar and choose a folder on your Mac, an external SSD, or a mounted NAS. The app creates a folder for each site.",
+      "In **Profile → Backup Scope**, choose a custom destination or link an existing backup folder. Finder can read folder backups. An encrypted archive requires the password you set under **Destination**."
+    ],
+    "note": "Keep the archive password in a separate safe place. You’ll need it to open or restore encrypted backups, including on another Mac."
+  },
+  "connection": {
+    "introduction": "File Access determines how DIRSCHL Backup reads the website folder on your server.",
+    "steps": [
+      "Choose **HTTPS Stream** if your hosting can run PHP. Enter the final HTTPS URL of the website folder. Export the connector and upload it under its original filename to that exact folder, or use **Upload Connector** with saved SSH or FTPS access. Choose **Check Installation**.",
+      "Choose **SSH with rsync** if your host supports both. Enter the host or alias, SSH user, and absolute site path. For **FTP with TLS**, use your host’s FTPS credentials. **Local folder** backs up a directory on your Mac.",
+      "For **SFTP**, enter the SSH user, key or SSH alias, and absolute site path. SFTP access is sufficient for files. You can set up the SQL export separately with the WordPress plugin.",
+      "For WebDAV, enter the HTTPS URL, username, and optional start folder. For S3, enter the bucket HTTPS URL, region, access key ID, and optional prefix. Save the secret in Keychain and choose **Check Connection**. Open either connection under **Files**."
+    ],
+    "note": "To copy files to the server or edit them there through HTTPS, enable connector uploads, upload the updated connector, and check its installation again."
+  },
+  "database": {
+    "introduction": "A complete WordPress backup includes website files and a separate SQL database export.",
+    "steps": [
+      "For **WordPress over HTTPS**, install the DIRSCHL Backup Connector WordPress plugin. Create a WordPress user with the DIRSCHL Backup role and an application password. Enter the site URL, username, and password in the app, then save the password.",
+      "**WordPress automatically via SSH** reads the site’s database configuration. It requires SSH and WP-CLI. You can also configure a custom database connection or select an existing SQL file. Choose **Files only** if you don’t need an SQL export.",
+      "SQL export over SSH also works with HTTPS Stream, SFTP, or FTPS for files. Under **Database SSH access**, enter the host, user, and absolute website path, or reuse an existing SSH connection. The server needs PHP 8 with mysqli and mariadb-dump."
+    ],
+    "note": "The PHP file connector and WordPress database plugin serve different purposes. **Check Connection** reports both checks separately."
+  },
+  "scope": {
+    "introduction": "New profiles back up the entire selected website folder by default. Choose what to include in **Backup Scope**.",
+    "steps": [
+      "Choose **Load Folders** and deselect folders you want to exclude. Under **Advanced Exclusion Patterns**, you can add paths or patterns such as `*.bak`.",
+      "Choose an archive format and, if needed, a destination for this profile. Before a manual run, use **DB** and **Files** in the profile header to select what to back up."
+    ],
+    "note": "The configured backup contents determine the default for **Back Up Now**. For older profiles without a selection, the app defaults to files only when a matching SQL export is less than five days old."
+  },
+  "check": {
+    "introduction": "Check the connection before your first full backup to catch an incorrect path or password early.",
+    "steps": [
+      "Click **Check Connection** at the bottom of the profile. The app tests file access and any configured database export separately.",
+      "If a check fails, verify the host, user, protocol, and website path. For HTTPS, check the final URL and connector installation. For database errors, verify the WordPress role and application password."
+    ],
+    "note": "The displayed file size is an estimate before compression. Use it to plan free space at your destination."
+  },
+  "backup": {
+    "introduction": "**Back Up Now** starts a run for the selected profile. You can continue using other profiles and the file browser.",
+    "steps": [
+      "Select what to back up and start the run. The sidebar shows a spinner and then progress. The profile header shows the current phase, speed, and estimated time remaining when available.",
+      "**Pause** interrupts a run. **Resume** reuses fully transferred files and a matching verified SQL export. Once complete, the snapshot appears under **Files → Backup**."
+    ],
+    "note": "A partial run becomes a restorable snapshot after it completes successfully."
+  },
+  "batch": {
+    "introduction": "**Back Up All** starts configured, included profiles in parallel. The button is at the bottom of the sidebar.",
+    "steps": [
+      "Make sure each profile you want to back up has a destination and archive format. Choose **Back Up All** and follow the progress on each profile’s row.",
+      "To exclude a profile from batch starts and the schedule, turn off **Automatic Backup** under **Backup Scope → Schedule**. Start this profile on demand with **Back Up Now**."
+    ],
+    "note": "Only one run at a time can write to a shared backup archive."
+  },
+  "files": {
+    "introduction": "In **Files**, the Mac or a snapshot is on the left and the server is on the right. You can show or hide each folder tree independently.",
+    "steps": [
+      "Open the folders you need. Drag files between lists or use the arrows at the divider. The connection determines which uploads, downloads, and server operations are available.",
+      "Use the context menu to rename supported items or add folders to Favorites. Click a favorite to open it or drop files onto it. With a supported connection, use the context menu to open a server file in a local editor."
+    ],
+    "note": "Switch from **Backup** to **Mac** when you want to work with local files."
+  },
+  "restore": {
+    "introduction": "In **Profile → Restore**, choose the snapshot that contains the files or database you need.",
+    "steps": [
+      "Load the snapshots. You’ll need the archive password to open an encrypted snapshot.",
+      "Use the **down arrow** to save the snapshot to a new folder on your Mac. Depending on the backup scope, it contains `site/` and `database.sql`. Make your changes in this folder.",
+      "Use the **up arrow** to open the snapshot under **Files → Backup**. Check the server folder on the right, then copy the files or folders you need. The destination requires write access."
+    ],
+    "note": "Import `database.sql` into the intended database with a database tool. Check the server and database name first, then update the website’s database connection if needed.",
+    "symbols": {
+      "security": "Runs the available security checks for this snapshot.",
+      "local": "Opens a local working copy in your browser. WordPress and Matomo require a snapshot with files and a database.",
+      "online": "Opens the profile’s website address in the default browser.",
+      "transfer": "Opens this snapshot as the source for transferring selected files and folders.",
+      "save": "Saves the backed-up files, the SQL export, or both to a new local folder.",
+      "delete": "Removes the selected snapshot. The app asks before removing the latest or all snapshots."
+    }
+  },
+  "schedule": {
+    "introduction": "The optional background service checks which profiles are due at the interval you choose. It can run with the app closed while you are logged in to macOS.",
+    "steps": [
+      "Open **Profile → Backup Scope → Schedule**. Turn on **Automatic Backup**, choose what to back up, and set the interval in days. The last and next backup appear below.",
+      "In **Settings → Automatic Backups**, set the default interval and enable the service to back up while the app is closed. Approve it in macOS Settings if prompted.",
+      "Keep the destination mounted and make sure the service can read the credentials it needs from Keychain. It skips excluded and paused profiles."
+    ],
+    "note": "Use **Back Up Now** whenever you want to choose the timing of an individual run."
+  },
+  "groups": {
+    "introduction": "Group websites, storage and databases by client or project in the compact sidebar.",
+    "steps": [
+      "Drag a **group heading** above or below another heading. The order is saved and included in workspace exports. Drag an individual **profile name** onto another profile to reorder it or move it to that group.",
+      "Choose **Overview** in the toolbar and drag column headings to rearrange them. Check connections, scope, snapshot counts, due dates and storage per profile and in total. Compatible profiles also offer local and online shortcuts."
+    ],
+    "note": "Set the profile type and online address under **Profile**. Overdue backups appear in red. Storage totals may omit locations that have yet to be measured."
+  },
+  "compare": {
+    "introduction": "Compare a saved snapshot with the live site and act on individual files.",
+    "steps": [
+      "Select **Backup** and a snapshot on the left. Turn on **Sync** to open the matching path on the server and mark differences. You can also start the comparison from the context menu.",
+      "**Filter** narrows the current folder. **Search** includes subfolders and displays matching paths. Press Space to preview. Drag files or folders onto a supported destination and check pending jobs in the transfer queue."
+    ],
+    "note": "With compatible write access, **Edit on Server…** opens a local working copy. Saved changes upload while the app runs. If the server file changes in the meantime, the upload stops."
+  },
+  "trash": {
+    "introduction": "Server Trash keeps supported deleted files for a limited time.",
+    "steps": [
+      "Open **Profile → Trash** or **Show Trash** from the profile context menu. Select an entry to restore it, download it or delete it permanently.",
+      "Set the path, retention, total capacity and maximum file size in the profile. Use a private directory outside the public website if your hosting provider allows it."
+    ],
+    "note": "Server Trash needs a compatible write connection. Check the deletion prompt to see what goes to Trash and what can only be recovered from a matching backup."
+  },
+  "security": {
+    "introduction": "Open **Security** to check a local snapshot. Click the shield in the profile list to see its results.",
+    "steps": [
+      "Enable ClamAV under **Settings → Malware Scan** or run a manual scan in the profile. For WordPress you can also compare core files with the official checksums for the installed version.",
+      "Review the path, finding and snapshot date. You can save suspicious items to local quarantine. Available WordPress core repairs change the live server. Create a fresh snapshot and recheck it after repairs."
+    ],
+    "note": "Blue means unchecked, green means all checks passed, orange means large files were skipped, and red means action is needed. Optional WordPress files can be absent by design."
+  },
+  "keys": {
+    "introduction": "Store sensitive information locally and encrypted, either attached to a profile or independently.",
+    "steps": [
+      "Open **Profile → Notes** for that website's credentials or setup notes. Save your text there. These notes belong to the selected profile.",
+      "Open **Keys** in the compact sidebar and choose **+ Key**. Give the entry a name, group and notes. Entries default to alphabetical order within a group. Drag entries within that group to arrange them."
+    ],
+    "note": "Use **Settings → Data Transfer** to move this data to another Mac. A workspace export contains profiles and views."
+  },
+  "transfer": {
+    "introduction": "Data Transfer moves selected credentials, profile notes, Keys and optionally the archive password to another Mac.",
+    "steps": [
+      "In **Settings → Data Transfer**, choose Export. Select whole groups, profiles or individual values. Leave **Encrypted** selected and set an export password. A plaintext export shows a warning before saving.",
+      "On the destination Mac, choose **Import Credentials and Keys…**, open the file and enter the export password. Review the preview to decide what to import or replace."
+    ],
+    "note": "Transfer SSH private-key files and their configuration separately. Opening an encrypted backup also requires the backup itself and its archive password."
+  }
+}

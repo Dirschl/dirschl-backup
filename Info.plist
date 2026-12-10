@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>de</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ar</string><string>de</string><string>en</string><string>es</string><string>fr</string>
+        <string>hi</string><string>ja</string><string>ko</string><string>zh-Hans</string>
+    </array>
+    <key>CFBundleExecutable</key><string>DIRSCHL Backup</string>
+    <key>CFBundleIdentifier</key><string>com.dirschl.backup.local</string>
+    <key>CFBundleIconFile</key><string>Backup</string>
+    <key>CFBundleName</key><string>DIRSCHL Backup</string>
+    <key>CFBundleDisplayName</key><string>DIRSCHL Backup</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>162</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 DIRSCHL.com GmbH</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.dirschl.backup.file-selection</string>
+            <key>UTTypeDescription</key><string>DIRSCHL Backup Dateiauswahl</string>
+            <key>UTTypeConformsTo</key>
+            <array><string>public.data</string></array>
+        </dict>
+        <dict>
+            <key>UTTypeIdentifier</key><string>com.dirschl.backup.profile-order</string>
+            <key>UTTypeDescription</key><string>DIRSCHL Backup Profilreihenfolge</string>
+            <key>UTTypeConformsTo</key>
+            <array><string>public.data</string></array>
+        </dict>
+    </array>
+</dict>
+</plist>

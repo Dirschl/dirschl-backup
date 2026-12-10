@@ -1,0 +1,152 @@
+{
+  "start": {
+    "introduction": "Ein Profil verbindet eine Website mit ihrem Dateizugang, dem optionalen Datenbankexport und ihrem Sicherungsziel.",
+    "steps": [
+      "Wähle in der Seitenleiste **Profile → Neues Profil**. Gib der Website einen eindeutigen Namen. Über dasselbe Menü kannst du Profile aus dem FileZilla-Site-Manager importieren.",
+      "Wähle das Profil und öffne **Profil**. Richte Dateizugang, Datenbank und Ziel ein. Prüfe anschließend die Verbindung und starte über **Jetzt sichern** die erste Sicherung.",
+      "Wenn mehrere Domains dasselbe Hosting-Konto nutzen, klicke mit der rechten Maustaste auf ein Profil und wähle **Profil duplizieren**. Passe die Kopie für die neue Domain an. Ziehe ein Profil über oder unter ein anderes, um die Reihenfolge zu ändern."
+    ],
+    "note": "Die Arbeitsumgebung speichert Ansichten und Profile. Um auch Zugangsdaten, verschlüsselte Profilnotizen und Keys auf einen anderen Mac zu übertragen, nutze **Einstellungen → Datenübertragung**."
+  },
+  "destination": {
+    "introduction": "Das Standardziel gilt für alle Profile, denen du kein eigenes Ziel zugewiesen hast. Wähle ein erreichbares Laufwerk mit ausreichend freiem Speicher.",
+    "steps": [
+      "Öffne **Ziel** in der Seitenleiste und wähle einen Ordner auf dem Mac, einer SSD oder einem eingebundenen NAS. Die App legt darin einen Ordner pro Website an.",
+      "Unter **Profil → Sicherungsumfang** kannst du ein eigenes Ziel oder einen vorhandenen Sicherungsordner zuordnen. Eine Ordnersicherung ist im Finder lesbar. Ein verschlüsseltes Archiv benötigt das Archivkennwort aus **Ziel**."
+    ],
+    "note": "Bewahre das Archivkennwort separat auf. Zum Öffnen und Wiederherstellen verschlüsselter Stände brauchst du es auch auf einem anderen Mac."
+  },
+  "connection": {
+    "introduction": "Der Dateizugang entscheidet, wie DIRSCHL Backup deinen Website-Ordner auf dem Server liest.",
+    "steps": [
+      "Wähle **HTTPS Stream**, wenn du PHP auf dem Webspace ausführen kannst. Trage die endgültige HTTPS-Adresse des Website-Ordners ein. Exportiere die Connector-Datei und lade sie mit unverändertem Namen in genau diesen Ordner oder nutze **Connector übertragen** mit einem gespeicherten SSH- oder FTPS-Zugang. Klicke **Installation prüfen**.",
+      "Wähle **SSH mit rsync**, wenn dein Hosting SSH und rsync unterstützt. Trage Host oder Alias, den SSH-Benutzer und den absoluten Website-Pfad ein. Für **FTP mit TLS** verwendest du die FTPS-Zugangsdaten deines Hosters. **Lokaler Ordner** sichert ein Verzeichnis auf dem Mac.",
+      "Wähle **SFTP** mit dem SSH-Benutzer, Schlüssel oder SSH-Alias und dem absoluten Website-Pfad. Für Dateien genügt der SFTP-Zugang. Den SQL-Export kannst du separat über das WordPress-Plugin einrichten.",
+      "Für WebDAV gib die HTTPS-Adresse, den Benutzer und bei Bedarf einen Startordner an. Für S3 gib die HTTPS-Adresse des Buckets, die Region, die Access Key ID und bei Bedarf ein Präfix ein. Speichere das jeweilige Geheimnis im Schlüsselbund und klicke **Verbindung prüfen**. Beide Zugänge öffnen sich unter **Dateien**."
+    ],
+    "note": "Aktiviere die Upload-Freigabe des HTTPS-Connectors, wenn du Dateien auf den Server kopieren oder dort bearbeiten möchtest. Übertrage danach die aktualisierte Connector-Datei und prüfe die Installation erneut."
+  },
+  "database": {
+    "introduction": "Eine vollständige WordPress-Sicherung umfasst Website-Dateien und einen separaten SQL-Export der Datenbank.",
+    "steps": [
+      "Für **WordPress über HTTPS** installiere das WordPress-Plugin DIRSCHL Backup Connector. Lege in WordPress einen Benutzer mit der Rolle DIRSCHL Backup an und erstelle für ihn ein Anwendungskennwort. Trage in der App Website-Adresse, Benutzer und Kennwort ein und speichere das Kennwort.",
+      "Mit **WordPress automatisch per SSH** liest die App die Datenbankkonfiguration der Website. Dafür brauchst du SSH und WP-CLI. Alternativ sind ein eigener Datenbankzugang oder eine vorhandene SQL-Datei möglich. Wähle **Nur Dateien**, wenn du keinen SQL-Export benötigst.",
+      "Der SQL-Export über SSH funktioniert auch mit HTTPS Stream, SFTP oder FTPS für die Dateien. Trage unter **SSH-Zugang für die Datenbank** Host, Benutzer und absoluten Website-Pfad ein oder übernimm einen vorhandenen SSH-Zugang. Auf dem Server benötigt der Export PHP 8 mit mysqli und mariadb-dump."
+    ],
+    "note": "Der PHP-Connector für den Dateizugang und das WordPress-Plugin für den Datenbankexport haben getrennte Aufgaben. **Verbindung prüfen** zeigt beide Prüfungen an."
+  },
+  "scope": {
+    "introduction": "Neue Profile sichern standardmäßig den gesamten gewählten Website-Ordner. Im Sicherungsumfang legst du fest, welche Teile du brauchst.",
+    "steps": [
+      "Klicke **Ordner laden** und wähle Ordner ab, die du bewusst auslassen möchtest. Unter **Erweiterte Ausschlussmuster** kannst du zusätzlich einzelne Pfade oder Muster wie `*.bak` eintragen.",
+      "Lege hier auch Archivformat und profilspezifisches Ziel fest. Vor einem manuellen Lauf wählst du im Profilkopf **DB**, **Daten** oder beides."
+    ],
+    "note": "Der konfigurierte Sicherungsinhalt bestimmt die Vorauswahl für **Jetzt sichern**. Bei älteren Profilen ohne diese Vorgabe schlägt die App nur Dateien vor, solange ein passender SQL-Export jünger als fünf Tage ist."
+  },
+  "check": {
+    "introduction": "Prüfe den Zugang, bevor du den ersten vollständigen Lauf startest. Das spart Zeit bei einem falschen Pfad oder Kennwort.",
+    "steps": [
+      "Klicke unten im Profil auf **Verbindung prüfen**. Die App prüft den Dateizugang und, sofern eingerichtet, den Datenbankexport getrennt.",
+      "Bei einem Fehler kontrolliere zuerst Host, Benutzer, Protokoll und Website-Pfad. Bei HTTPS prüfe die endgültige URL und die Connector-Installation. Bei Datenbankproblemen prüfe die WordPress-Rolle und das Anwendungskennwort."
+    ],
+    "note": "Die angezeigte Dateimenge ist eine Schätzung vor Kompression. Sie hilft bei der Wahl eines ausreichend großen Sicherungsziels."
+  },
+  "backup": {
+    "introduction": "**Jetzt sichern** startet den Lauf für das ausgewählte Profil. Du kannst währenddessen andere Profile und die Dateiansicht weiter verwenden.",
+    "steps": [
+      "Wähle den gewünschten Umfang und starte die Sicherung. In der Seitenleiste erscheint zuerst ein Spinner, danach der Fortschritt. Der Profilkopf zeigt die aktuelle Phase, Geschwindigkeit und gegebenenfalls die geschätzte Restzeit.",
+      "**Pausieren** unterbricht einen Lauf. **Fortsetzen** verwendet bereits vollständig übertragene Dateien und einen passenden geprüften SQL-Export wieder. Nach Abschluss erscheint der Stand unter **Dateien → Sicherung**."
+    ],
+    "note": "Ein Zwischenstand ist erst nach erfolgreichem Abschluss als wiederherstellbarer Sicherungsstand verfügbar."
+  },
+  "batch": {
+    "introduction": "**Alle sichern** startet eingerichtete, freigegebene Profile parallel. Du findest die Schaltfläche unten in der Seitenleiste.",
+    "steps": [
+      "Prüfe vor dem Start, ob die gewünschten Profile ein Ziel und ein Archivformat haben. Klicke **Alle sichern**. Jedes gestartete Profil zeigt seinen eigenen Fortschritt.",
+      "Möchtest du ein Profil von Sammelstarts und dem Zeitplan ausnehmen, deaktiviere **Automatische Sicherung** im **Sicherungsumfang → Zeitplan**. Nutze für dieses Profil **Jetzt sichern**."
+    ],
+    "note": "Profile mit demselben Sicherungsarchiv können dieses Archiv nur einzeln beschreiben."
+  },
+  "files": {
+    "introduction": "In **Dateien** steht links der Mac oder ein Sicherungsstand, rechts der Server. Ordnerbäume lassen sich je Seite ein- und ausblenden.",
+    "steps": [
+      "Öffne die gewünschten Ordner und ziehe Dateien zwischen den Listen oder nutze die Pfeile am Mitteltrenner. Je nach Zugang sind Uploads, Downloads und Serveraktionen verfügbar.",
+      "Per Rechtsklick kannst du unterstützte Einträge umbenennen oder Ordner als Favoriten festlegen. Favoriten öffnen sich per Klick und dienen als Drop-Ziele. Mit Rechtsklick auf eine Serverdatei kannst du sie bei unterstütztem Zugang im lokalen Editor öffnen."
+    ],
+    "note": "Der Reiter **Sicherung** zeigt den gewählten Stand. Für Dateiänderungen am Mac wechselst du zu **Mac**."
+  },
+  "restore": {
+    "introduction": "Wähle unter **Profil → Wiederherstellen** den Sicherungsstand, dessen Dateien oder Datenbank du brauchst.",
+    "steps": [
+      "Lade die Sicherungsstände. Zum Öffnen eines verschlüsselten Stands brauchst du das Archivkennwort.",
+      "Mit dem **Pfeil nach unten** speicherst du den Stand in einem neuen Ordner auf dem Mac. Er enthält je nach Sicherungsumfang `site/` und `database.sql`. Verwende diesen Ordner für Änderungen.",
+      "Mit dem **Pfeil nach oben** öffnest du den Stand unter **Dateien → Sicherung**. Prüfe rechts den Serverordner und kopiere die benötigten Dateien oder Ordner dorthin. Dafür brauchst du Schreibrechte am Ziel."
+    ],
+    "note": "Importiere `database.sql` mit einem Datenbankwerkzeug in die vorgesehene Zieldatenbank. Prüfe davor Server und Datenbankname und passe anschließend bei Bedarf die Datenbankverbindung der Website an.",
+    "symbols": {
+      "security": "Startet die verfügbaren Sicherheitsprüfungen für diesen Sicherungsstand.",
+      "local": "Öffnet eine lokale Arbeitskopie im Browser. WordPress und Matomo benötigen dafür einen Stand mit Dateien und Datenbank.",
+      "online": "Öffnet die Webadresse des Profils im Standardbrowser.",
+      "transfer": "Öffnet den gewählten Stand als Quelle für die gezielte Übertragung von Dateien und Ordnern.",
+      "save": "Legt die gesicherten Dateien, den SQL-Export oder beides in einem neuen lokalen Ordner ab.",
+      "delete": "Entfernt den gewählten Stand. Beim Löschen des neuesten oder aller Stände fragt die App nach."
+    }
+  },
+  "schedule": {
+    "introduction": "Der optionale Hintergrunddienst prüft in deinem gewählten Abstand, welche Profile wieder fällig sind. Er arbeitet auch bei geschlossener App, solange du bei macOS angemeldet bist.",
+    "steps": [
+      "Öffne **Profil → Sicherungsumfang → Zeitplan**. Aktiviere **Automatische Sicherung** und wähle den Umfang und das Intervall in Tagen. Darunter stehen die letzte und die nächste Sicherung.",
+      "Unter **Einstellungen → Automatische Sicherung** findest du das Standardintervall und den Dienst für Sicherungen bei geschlossener App. Bestätige den Dienst in den Systemeinstellungen, falls macOS danach fragt.",
+      "Sorge dafür, dass das Sicherungsziel eingebunden ist und der Dienst die benötigten Schlüsselbund-Einträge lesen kann. Ausgeschlossene oder pausierte Profile überspringt er."
+    ],
+    "note": "Nutze den Einzelstart, wenn du den nächsten Lauf eines Profils selbst bestimmen möchtest."
+  },
+  "groups": {
+    "introduction": "Ordne Websites, Speicher und Datenbanken in der kompakten Profilliste nach Kunden oder Projekten.",
+    "steps": [
+      "Ziehe den **Gruppennamen** über oder unter den Namen einer anderen Gruppe. Die Reihenfolge wird gespeichert und mit der Arbeitsumgebung exportiert. Ziehe einen **Profilnamen** auf ein anderes Profil, wenn du ein einzelnes Profil umsortieren oder in dessen Gruppe verschieben möchtest.",
+      "Wähle oben **Übersicht**. Verschiebe dort die Spaltenüberschriften. Die Übersicht zeigt unter anderem Dateizugang, Sicherungsumfang, Anzahl der Stände, nächste Sicherung und den belegten Speicher pro Profil sowie insgesamt. Der lokale und der Online-Aufruf sind bei passenden Profilen verfügbar."
+    ],
+    "note": "Unter **Profil** kannst du Art und Online-Adresse anpassen. Eine überfällige Sicherung ist in der Übersicht rot markiert. Unbekannte oder noch nicht gemessene Speichergrößen können in der Summe fehlen."
+  },
+  "compare": {
+    "introduction": "Vergleiche einen gespeicherten Stand mit der Live-Website und arbeite gezielt mit den gefundenen Dateien.",
+    "steps": [
+      "Wähle links **Sicherung** und einen Stand. Aktiviere **Sync**, um rechts denselben Pfad zu öffnen und Abweichungen zu markieren. Alternativ startest du den Vergleich über das Kontextmenü.",
+      "**Filtern** grenzt den aktuellen Ordner ein. **Suchen** durchsucht auch Unterordner und zeigt die Fundpfade. Mit der Leertaste öffnest du die Vorschau. Ziehe Dateien oder Ordner auf einen unterstützten Zielordner und prüfe weitere Aufträge in der Transferliste."
+    ],
+    "note": "Bei unterstütztem Schreibzugang legt **Auf dem Server bearbeiten …** eine lokale Arbeitskopie an. Gespeicherte Änderungen werden übertragen, solange die App läuft. Bei einer zwischenzeitlichen Änderung am Server stoppt der Rücktransfer."
+  },
+  "trash": {
+    "introduction": "Der Serverpapierkorb hält unterstützte gelöschte Dateien für eine begrenzte Zeit bereit.",
+    "steps": [
+      "Öffne **Profil → Papierkorb** oder **Papierkorb anzeigen** im Kontextmenü des Profils. Wähle einen Eintrag, um ihn wiederherzustellen, herunterzuladen oder endgültig zu löschen.",
+      "Stelle im Profil den Pfad, die Speicherdauer, die Gesamtgröße und die maximale Dateigröße ein. Wenn der Hoster es erlaubt, kannst du einen privaten Ordner außerhalb der öffentlich erreichbaren Website verwenden."
+    ],
+    "note": "Der Papierkorb benötigt einen unterstützten Schreibzugang. Beachte beim Löschen, ob Einträge in den Papierkorb kommen oder nur aus einer passenden Sicherung wiederhergestellt werden können."
+  },
+  "security": {
+    "introduction": "Unter **Sicherheit** prüfst du einen konkreten lokalen Sicherungsstand. Das Schild in der Profilliste öffnet die Ergebnisse.",
+    "steps": [
+      "Aktiviere ClamAV unter **Einstellungen → Malware-Prüfung** oder starte einen manuellen Scan im Profil. Bei WordPress ist zusätzlich ein Vergleich mit den offiziellen Prüfsummen der passenden WordPress-Version verfügbar.",
+      "Öffne den Befund und prüfe Pfad, Art der Abweichung und Sicherungsdatum. Verdächtige Dateien lassen sich lokal in Quarantäne ablegen. Verfügbare Reparaturen für WordPress-Kerndateien ändern den Live-Server. Erstelle danach einen neuen Stand und prüfe ihn erneut."
+    ],
+    "note": "Blau steht für ungeprüft, Grün für vollständig bestanden, Orange für übersprungene große Dateien und Rot für Handlungsbedarf. Fehlende optionale WordPress-Dateien können beabsichtigt sein."
+  },
+  "keys": {
+    "introduction": "Speichere vertrauliche Informationen verschlüsselt lokal, entweder am Profil oder unabhängig davon.",
+    "steps": [
+      "Öffne **Profil → Notizen** für Zugangshinweise oder Schlüssel zu dieser Website. Speichere den Text dort. Die Notizen sind an das gewählte Profil gebunden.",
+      "Wähle in der kompakten Seitenleiste **Keys** und **+ Key**, um einen unabhängigen Eintrag mit Name, Gruppe und Notiz anzulegen. Innerhalb der Gruppe ist die Grundsortierung alphabetisch. Ziehe Einträge innerhalb ihrer Gruppe in eine eigene Reihenfolge."
+    ],
+    "note": "Für den Wechsel auf einen anderen Mac verwende **Einstellungen → Datenübertragung**. Ein Arbeitsumgebungs-Export enthält Ansichten und Profile."
+  },
+  "transfer": {
+    "introduction": "Die Datenübertragung übernimmt ausgewählte Zugangsdaten, Profilnotizen, Keys und auf Wunsch das Archivkennwort auf einen anderen Mac.",
+    "steps": [
+      "Wähle unter **Einstellungen → Datenübertragung** den Export. Markiere ganze Gruppen, Profile oder einzelne Werte. Belasse das Format auf **Verschlüsselt** und setze ein Exportpasswort. Ein Klartextexport zeigt vor dem Speichern eine Warnung.",
+      "Wähle auf dem Ziel-Mac **Zugangsdaten und Keys importieren …**, öffne die Datei und gib das Exportpasswort ein. Prüfe die Importvorschau und entscheide, welche Werte zu übernehmen oder zu ersetzen sind."
+    ],
+    "note": "Übertrage SSH-Schlüsseldateien und ihre Konfiguration separat. Um ein verschlüsseltes Backup zu öffnen, benötigst du zusätzlich das Backup selbst und sein Archivkennwort."
+  }
+}

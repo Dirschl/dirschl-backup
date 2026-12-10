@@ -1,0 +1,152 @@
+{
+  "start": {
+    "introduction": "Un profil regroupe l’accès aux fichiers d’un site, son éventuel export de base de données et la destination des sauvegardes.",
+    "steps": [
+      "Dans la barre latérale, choisissez **Profils → Nouveau profil** et donnez un nom explicite au site. Le même menu permet d’importer des profils du Gestionnaire de sites FileZilla.",
+      "Sélectionnez le profil et ouvrez **Profil**. Configurez les fichiers, la base de données et la destination. Testez la connexion puis choisissez **Sauvegarder maintenant**.",
+      "Si plusieurs domaines utilisent le même compte d’hébergement, faites un clic droit sur un profil et choisissez **Dupliquer le profil**. Adaptez la copie au nouveau domaine. Pour modifier l’ordre, faites glisser un profil au-dessus ou au-dessous d’un autre."
+    ],
+    "note": "Utilisez **Exporter l’espace de travail** pour enregistrer une copie de la configuration dans un fichier JSON. Pour recharger le fichier, choisissez **Importer l’espace de travail**. Les mots de passe sont stockés séparément dans le trousseau macOS."
+  },
+  "destination": {
+    "introduction": "La destination par défaut s’applique aux profils sans destination propre. Choisissez un disque accessible avec suffisamment d’espace libre.",
+    "steps": [
+      "Ouvrez **Destination** dans la barre latérale et choisissez un dossier sur le Mac, un SSD externe ou un NAS monté. L’application crée un dossier par site.",
+      "Dans **Profil → Périmètre de sauvegarde**, choisissez une destination propre ou associez un dossier existant. Les sauvegardes en dossier sont lisibles dans le Finder. Les archives chiffrées nécessitent le mot de passe défini dans **Destination**."
+    ],
+    "note": "Conservez le mot de passe de l’archive en lieu sûr. Il sera nécessaire pour ouvrir ou restaurer une sauvegarde chiffrée, même sur un autre Mac."
+  },
+  "connection": {
+    "introduction": "L’accès aux fichiers indique à DIRSCHL Backup comment lire le dossier du site sur le serveur.",
+    "steps": [
+      "Choisissez **HTTPS Stream** si l’hébergement exécute PHP. Saisissez l’URL HTTPS finale du dossier du site. Exportez le connecteur et déposez-le sous son nom d’origine dans ce dossier précis, ou utilisez **Envoyer le connecteur** avec un accès SSH ou FTPS enregistré. Choisissez **Vérifier l’installation**.",
+      "Choisissez **SSH avec rsync** si l’hébergeur prend en charge les deux. Indiquez l’hôte, l’utilisateur SSH et le chemin absolu du site. Pour **FTP avec TLS**, utilisez les identifiants FTPS de l’hébergeur. **Dossier local** sauvegarde un dossier du Mac.",
+      "Pour **SFTP**, indiquez le compte SSH, la clé ou l’alias SSH et le chemin absolu du site. L’accès SFTP suffit pour les fichiers. L’extension WordPress permet de configurer l’export SQL séparément.",
+      "Pour WebDAV, renseignez l’adresse HTTPS, l’utilisateur et le dossier de départ si nécessaire. Pour S3, indiquez l’adresse HTTPS du compartiment, la région, l’identifiant de la clé d’accès et un préfixe facultatif. Enregistrez le secret dans le trousseau, puis choisissez **Tester la connexion**. Ces accès sont disponibles dans **Fichiers**."
+    ],
+    "note": "Pour copier vers le serveur ou y modifier des fichiers via HTTPS, autorisez l’envoi, transférez le connecteur mis à jour puis vérifiez de nouveau l’installation."
+  },
+  "database": {
+    "introduction": "Une sauvegarde WordPress complète comprend les fichiers du site et un export SQL séparé.",
+    "steps": [
+      "Pour **WordPress via HTTPS**, installez l’extension DIRSCHL Backup Connector. Créez un utilisateur WordPress avec le rôle DIRSCHL Backup et un mot de passe d’application. Saisissez l’adresse, l’utilisateur et le mot de passe dans l’application, puis enregistrez-le.",
+      "**WordPress automatique via SSH** lit la configuration du site. SSH et WP-CLI sont nécessaires. Vous pouvez aussi configurer une autre connexion ou sélectionner un fichier SQL existant. Choisissez **Fichiers uniquement** si vous n’avez pas besoin du SQL.",
+      "L’export SQL par SSH fonctionne aussi avec HTTPS Stream, SFTP ou FTPS pour les fichiers. Dans **Accès SSH à la base de données**, indiquez l’hôte, l’utilisateur et le chemin absolu du site, ou réutilisez un accès SSH existant. Le serveur requiert PHP 8 avec mysqli et mariadb-dump."
+    ],
+    "note": "Le connecteur PHP pour les fichiers et l’extension WordPress pour la base ont des fonctions distinctes. **Tester la connexion** affiche les résultats séparément."
+  },
+  "scope": {
+    "introduction": "Un nouveau profil sauvegarde tout le dossier du site sélectionné. Affinez la sélection dans **Périmètre de sauvegarde**.",
+    "steps": [
+      "Choisissez **Charger les dossiers** et désélectionnez ceux que vous souhaitez exclure. Dans **Motifs d’exclusion avancés**, ajoutez des chemins ou motifs comme `*.bak`.",
+      "Définissez le format et, si nécessaire, une destination propre. Avant un lancement manuel, sélectionnez **BD**, **Fichiers** ou les deux dans l’en-tête du profil."
+    ],
+    "note": "Le contenu configuré détermine la sélection initiale. Sans choix enregistré, les anciens profils proposent uniquement les fichiers si un export SQL correspondant date de moins de cinq jours."
+  },
+  "check": {
+    "introduction": "Testez avant la première sauvegarde complète pour repérer les erreurs de chemin ou de mot de passe.",
+    "steps": [
+      "Cliquez sur **Tester la connexion** en bas du profil. L’accès aux fichiers et l’export configuré sont vérifiés séparément.",
+      "En cas d’erreur, vérifiez l’hôte, l’utilisateur, le protocole et le chemin. Pour HTTPS, contrôlez l’URL finale et l’installation. Pour la base, vérifiez le rôle WordPress et le mot de passe d’application."
+    ],
+    "note": "La taille affichée est une estimation avant compression. Elle aide à prévoir l’espace libre nécessaire."
+  },
+  "backup": {
+    "introduction": "**Sauvegarder maintenant** lance le profil sélectionné. Vous pouvez continuer à utiliser les autres profils et le gestionnaire de fichiers.",
+    "steps": [
+      "Choisissez le périmètre et démarrez. La barre latérale indique le démarrage puis l’avancement. L’en-tête montre l’étape, la vitesse et le temps restant lorsque ces données sont disponibles.",
+      "**Mettre en pause** interrompt l’opération. **Reprendre** réutilise les fichiers entièrement transférés et un export SQL compatible et vérifié. La sauvegarde terminée apparaît dans **Fichiers → Sauvegarde**."
+    ],
+    "note": "Une sauvegarde partielle devient restaurable après une exécution réussie."
+  },
+  "batch": {
+    "introduction": "**Tout sauvegarder** lance les profils configurés et inclus en parallèle. Le bouton se trouve en bas de la barre latérale.",
+    "steps": [
+      "Vérifiez que chaque profil concerné a une destination et un format. Choisissez **Tout sauvegarder** et suivez la progression sur chaque ligne.",
+      "Désactivez **Sauvegarde automatique** dans **Périmètre → Planification** pour exclure le profil des lancements groupés et planifiés. Lancez-le manuellement au besoin."
+    ],
+    "note": "Une seule opération à la fois peut écrire dans une archive partagée."
+  },
+  "files": {
+    "introduction": "Dans **Fichiers**, le Mac ou la sauvegarde se trouve à gauche et le serveur à droite. Chaque arborescence est indépendante.",
+    "steps": [
+      "Ouvrez les dossiers concernés. Faites glisser les fichiers entre les listes ou utilisez les flèches du séparateur. Les opérations disponibles dépendent de la connexion.",
+      "Dans le menu contextuel, renommez les éléments ou ajoutez des dossiers aux favoris. Cliquez sur un favori pour l’ouvrir ou déposez-y des fichiers. Une connexion compatible permet d’ouvrir un fichier serveur dans un éditeur local."
+    ],
+    "note": "Basculez de **Sauvegarde** à **Mac** pour travailler sur les fichiers locaux."
+  },
+  "restore": {
+    "introduction": "Dans **Profil → Restaurer**, choisissez la sauvegarde qui contient les fichiers ou la base de données dont vous avez besoin.",
+    "steps": [
+      "Chargez les sauvegardes. Le mot de passe de l’archive est nécessaire pour ouvrir une sauvegarde chiffrée.",
+      "Utilisez la **flèche vers le bas** pour enregistrer la sauvegarde dans un nouveau dossier sur le Mac. Selon son contenu, il contient `site/` et `database.sql`. Faites vos modifications dans ce dossier.",
+      "Utilisez la **flèche vers le haut** pour ouvrir la sauvegarde dans **Fichiers → Sauvegarde**. Vérifiez le dossier du serveur à droite, puis copiez les fichiers ou dossiers nécessaires. Vous devez avoir les droits d’écriture sur la destination."
+    ],
+    "note": "Importez `database.sql` dans la base de données prévue à l’aide d’un outil de gestion de bases de données. Vérifiez d’abord le serveur et le nom de la base, puis adaptez au besoin la connexion du site.",
+    "symbols": {
+      "security": "Lance les contrôles de sécurité disponibles pour cette sauvegarde.",
+      "local": "Ouvre une copie de travail locale dans le navigateur. WordPress et Matomo nécessitent une sauvegarde contenant les fichiers et la base de données.",
+      "online": "Ouvre l’adresse web du profil dans le navigateur par défaut.",
+      "transfer": "Ouvre cette sauvegarde comme source pour transférer les fichiers et dossiers sélectionnés.",
+      "save": "Enregistre les fichiers sauvegardés, l’export SQL ou les deux dans un nouveau dossier local.",
+      "delete": "Supprime la sauvegarde sélectionnée. L’app demande confirmation avant de supprimer la plus récente ou toutes les sauvegardes."
+    }
+  },
+  "schedule": {
+    "introduction": "Le service en arrière-plan vérifie à l’intervalle choisi quels profils doivent être sauvegardés. Il fonctionne avec l’application fermée tant que la session macOS est ouverte.",
+    "steps": [
+      "Ouvrez **Profil → Périmètre de sauvegarde → Planification**. Activez la sauvegarde automatique, choisissez le contenu et l’intervalle en jours. Les dates de la dernière et de la prochaine sauvegarde s’affichent en dessous.",
+      "Dans **Réglages → Sauvegardes automatiques**, choisissez l’intervalle par défaut et activez le service pour les sauvegardes lorsque l’app est fermée. Autorisez-le dans les Réglages de macOS si nécessaire.",
+      "Gardez la destination montée et assurez-vous que le service peut lire les identifiants nécessaires dans le trousseau. Il ignore les profils exclus et en pause."
+    ],
+    "note": "Utilisez **Sauvegarder maintenant** pour choisir vous-même le moment d’un lancement individuel."
+  },
+  "groups": {
+    "introduction": "Organisez vos profils par client ou projet dans la barre latérale compacte.",
+    "steps": [
+      "Glissez un en-tête de groupe au-dessus ou au-dessous d’un autre. L’ordre est enregistré et inclus dans l’export de l’espace de travail.",
+      "Dans la vue d’ensemble, déplacez les en-têtes de colonne et consultez les échéances et le stockage par profil et au total."
+    ],
+    "note": "Les profils compatibles proposent une ouverture locale et en ligne. Les échéances dépassées sont affichées en rouge."
+  },
+  "compare": {
+    "introduction": "Comparez un instantané au site en ligne et choisissez les fichiers à traiter.",
+    "steps": [
+      "Sélectionnez une sauvegarde à gauche. Activez **Sync** pour ouvrir le même chemin côté serveur et afficher les différences.",
+      "Filtrez le dossier actuel ou effectuez une recherche dans les sous-dossiers. La barre d’espace ouvre l’aperçu. La file affiche les transferts."
+    ],
+    "note": "Avec un accès en écriture compatible, l’app renvoie les changements enregistrés depuis la copie de travail locale tant qu’elle reste ouverte."
+  },
+  "trash": {
+    "introduction": "La corbeille du serveur conserve temporairement les fichiers supprimés compatibles.",
+    "steps": [
+      "Ouvrez **Profil → Corbeille** ou utilisez le menu contextuel pour restaurer, télécharger ou supprimer définitivement.",
+      "Définissez l’emplacement, la durée de conservation, la taille totale et la taille maximale par fichier. Choisissez un dossier privé hors du site public si votre hébergeur le permet."
+    ],
+    "note": "Un accès en écriture compatible est requis. Consultez le message lors de la suppression."
+  },
+  "security": {
+    "introduction": "Vérifiez un instantané local dans **Sécurité**. Le bouclier ouvre les résultats.",
+    "steps": [
+      "Activez ClamAV ou lancez une analyse manuelle. Pour WordPress, vous pouvez également comparer le cœur aux sommes de contrôle officielles.",
+      "Consultez les écarts et placez les copies suspectes en quarantaine locale. La réparation du cœur modifie le site en ligne. Créez et vérifiez ensuite un nouvel instantané."
+    ],
+    "note": "Bleu indique une vérification en attente, vert une vérification complète réussie, orange des fichiers volumineux ignorés et rouge une action requise."
+  },
+  "keys": {
+    "introduction": "Conservez des notes confidentielles chiffrées sur votre Mac.",
+    "steps": [
+      "Dans **Profil → Notes**, ajoutez les informations liées au site choisi.",
+      "Dans la barre compacte, choisissez **Keys → + Key**, puis donnez un nom, un groupe et une note à l’entrée. L’ordre alphabétique initial peut être ajusté par glisser-déposer dans le groupe."
+    ],
+    "note": "Pour changer de Mac, utilisez le transfert de données."
+  },
+  "transfer": {
+    "introduction": "Transférez vos identifiants, notes, clés et, si nécessaire, le mot de passe de l’archive.",
+    "steps": [
+      "Dans **Réglages → Transfert de données**, choisissez l’export et sélectionnez les groupes ou valeurs. Conservez le chiffrement et définissez un mot de passe. L’export en clair demande confirmation.",
+      "Sur le Mac cible, ouvrez le fichier d’import, saisissez le mot de passe et vérifiez les valeurs à ajouter ou à remplacer."
+    ],
+    "note": "Transférez les fichiers de clés SSH et leur configuration séparément."
+  }
+}

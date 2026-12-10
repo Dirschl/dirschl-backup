@@ -1,0 +1,4 @@
+module DirschlArgon2 [system] {
+    header "Argon2.h"
+    export *
+}
