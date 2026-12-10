@@ -14,8 +14,8 @@
     <key>CFBundleName</key><string>DIRSCHL Backup</string>
     <key>CFBundleDisplayName</key><string>DIRSCHL Backup</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.0.0</string>
-    <key>CFBundleVersion</key><string>162</string>
+    <key>CFBundleShortVersionString</key><string>1.0.1</string>
+    <key>CFBundleVersion</key><string>163</string>
     <key>NSHumanReadableCopyright</key><string>© 2026 DIRSCHL.com GmbH</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>NSHighResolutionCapable</key><true/>

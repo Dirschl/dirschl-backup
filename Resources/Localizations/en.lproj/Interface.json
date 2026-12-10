@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "Enter the name, username and password of the empty destination database from your hosting control panel.",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "Review the restore in your browser, then start it.",
   "Nach Updates suchen …": "Check for Updates…",
-  "Entwickelt von {0}": "Developed by {0}"
+  "Entwickelt von {0}": "Developed by {0}",
+  "Startvolume öffnen": "Open the startup disk",
+  "Benutzerordner öffnen": "Open the home folder"
 }

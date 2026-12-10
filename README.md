@@ -4,7 +4,7 @@ Native Mac-App für Website-Sicherungen, Dateitransfers und geführte WordPress-
 
 [Produktseite](https://www.dirschl.com/app/dirschl-backup/) · [Mac-Download](https://github.com/Dirschl/dirschl-backup/releases) · [English](README.en.md)
 
-DIRSCHL Backup ist kostenlos verfügbar. Der eigene Quellcode steht unter der [GNU GPLv3](LICENSE). Die offizielle Mac-Version benötigt Apple Silicon und macOS 14 oder neuer. Entpacke die ZIP-Datei und ziehe DIRSCHL Backup in den Programme-Ordner. Über **DIRSCHL Backup → Nach Updates suchen** findest du neue offizielle Versionen.
+DIRSCHL Backup ist kostenlos verfügbar. Der eigene Quellcode steht unter der [GNU GPLv3](LICENSE). Die offizielle Mac-Version benötigt Apple Silicon und macOS 14 oder neuer. Entpacke die ZIP-Datei und ziehe DIRSCHL Backup in den Programme-Ordner. Unter **DIRSCHL Backup → Nach Updates suchen** findest du neue offizielle Versionen. Standardmäßig prüft die App beim Start und danach täglich, solange sie geöffnet ist. Sie bietet signierte Updates zur Installation an und wartet mit dem Neustart, bis laufende Aufträge in der App fertig sind.
 
 Ein Profil verbindet Dateizugang, Datenbankexport, Ausschlüsse und Zeitplan. Jeder erfolgreiche gemeinsame Lauf speichert Dateien und SQL-Export. Pro Profil stehen ein verschlüsseltes Archiv und lesbare Sicherungsordner zur Auswahl.
 
@@ -116,7 +116,7 @@ Bei kollidierender Groß- und Kleinschreibung verwendet die App für FTPS-, SFTP
 
 Kann das Dateisystem zwei kanonisch gleiche Unicode-Namen nicht unterscheiden, speichert DIRSCHL Backup beide Einträge. Einer bekommt einen eindeutigen Namen mit dem Präfix `DIRSCHL-Unicode-`. Die Datei `file-names.json` neben `site` enthält die Zuordnung von den exakten Serverpfaden zu den gespeicherten Pfaden. Bei einer Wiederherstellung auf dem Mac bleiben die unterscheidbaren Namen erhalten.
 
-Der Tab **Dateien** öffnet links den zuletzt gewählten Mac-Ordner oder beim ersten Öffnen den Benutzerordner. Über **Sicherung** lässt sich dort auch ein Sicherungsstand durchsuchen. Rechts zeigen SSH, SFTP, **HTTPS Stream** und FTPS den aktuellen Serverordner. Jede Spalte hat oben einen eigenen Schalter für ihren Ordnerbaum. Die Pfeile zwischen den Spalten kopieren die Auswahl in die angezeigte Richtung. Ein Klick auf **Name**, **Größe** oder **Geändert** sortiert die Liste. Ein weiterer Klick kehrt die Reihenfolge um. **Neuer Ordner …** steht per Rechtsklick in der Liste oder auf der halben Leerzeile unter dem letzten Eintrag bereit.
+Der Tab **Dateien** öffnet links den zuletzt gewählten Mac-Ordner oder beim ersten Öffnen das Startvolume. Das Menü am Ordnersymbol führt auch direkt zum Startvolume und zum Benutzerordner. Über **Sicherung** lässt sich dort auch ein Sicherungsstand durchsuchen. Rechts zeigen SSH, SFTP, **HTTPS Stream** und FTPS den aktuellen Serverordner. Jede Spalte hat oben einen eigenen Schalter für ihren Ordnerbaum. Die Pfeile zwischen den Spalten kopieren die Auswahl in die angezeigte Richtung. Ein Klick auf **Name**, **Größe** oder **Geändert** sortiert die Liste. Ein weiterer Klick kehrt die Reihenfolge um. **Neuer Ordner …** steht per Rechtsklick in der Liste oder auf der halben Leerzeile unter dem letzten Eintrag bereit.
 
 Der Ordnerbaum zeigt nur Verzeichnisse. Dateien findest du in der Liste darunter. **Umbenennen** im Kontextmenü öffnet die Eingabe direkt in der Baum- oder Tabellenzeile. Unter **Einstellungen** kannst du das Erscheinungsbild auf **System**, **Hell** oder **Dunkel** setzen und Dateiendungen ein- oder ausblenden.
 

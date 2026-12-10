@@ -2,13 +2,14 @@
 import Combine
 import Foundation
 import Sparkle
+import SwiftUI
 
 @MainActor
 final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate {
     @Published private(set) var canCheck = false
     private weak var model: BackupModel?
     private var observation: NSKeyValueObservation?
-    private var deferredInstall: (() -> Void)?
+    private var deferredInstall: AnyCancellable?
 
     private lazy var controller = SPUStandardUpdaterController(
         startingUpdater: false, updaterDelegate: self, userDriverDelegate: nil
@@ -22,30 +23,36 @@ final class AppUpdates: NSObject, ObservableObject, SPUUpdaterDelegate {
             Task { @MainActor in self?.canCheck = canCheck }
         }
         controller.startUpdater()
+        if controller.updater.automaticallyChecksForUpdates {
+            controller.updater.checkForUpdatesInBackground()
+        }
     }
 
     func check() {
-        guard model?.hasActiveJobs == false, canCheck else { return }
+        guard canCheck else { return }
         controller.checkForUpdates(nil)
-    }
-
-    func activityChanged(_ busy: Bool) {
-        guard !busy, let install = deferredInstall else { return }
-        deferredInstall = nil
-        install()
-    }
-
-    func updater(_ updater: SPUUpdater, mayPerform updateCheck: SPUUpdateCheck) throws {
-        if model?.hasActiveJobs == true {
-            throw AppError(localized("Warte, bis die laufenden Vorgänge beendet sind."))
-        }
     }
 
     func updater(_ updater: SPUUpdater, shouldPostponeRelaunchForUpdate item: SUAppcastItem,
                  untilInvokingBlock installHandler: @escaping () -> Void) -> Bool {
-        guard model?.hasActiveJobs == true else { return false }
-        deferredInstall = installHandler
+        guard let model, model.hasActiveJobs else { return false }
+        deferredInstall = model.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self, weak model] in
+            guard let self, model?.hasActiveJobs == false else { return }
+            self.deferredInstall = nil
+            installHandler()
+        }
         return true
+    }
+}
+
+struct AppUpdateCommands: Commands {
+    @ObservedObject var updates: AppUpdates
+
+    var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button(localized("Nach Updates suchen …"), action: updates.check)
+                .disabled(!updates.canCheck)
+        }
     }
 }
 #endif

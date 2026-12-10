@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "ホスティングの管理画面で確認した空の復元先データベース名、ユーザー名、パスワードを入力します。",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "ブラウザで復元内容を確認してから開始します。",
   "Nach Updates suchen …": "アップデートを確認…",
-  "Entwickelt von {0}": "開発者 {0}"
+  "Entwickelt von {0}": "開発者 {0}",
+  "Startvolume öffnen": "起動ディスクを開く",
+  "Benutzerordner öffnen": "ホームフォルダを開く"
 }

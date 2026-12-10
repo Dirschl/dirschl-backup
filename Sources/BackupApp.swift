@@ -900,13 +900,14 @@ struct ProfileWorkspace: Codable, Equatable {
 }
 
 struct WorkspaceViewSettings: Codable, Equatable {
+    static let startupVolume = URL(fileURLWithPath: "/", isDirectory: true)
     var selectedProfile: UUID?
     var profileSidebarMode: ProfileSidebarMode?
     var profileSidebarWidth: Double?
     var profileGroupOrder: [String]?
     fileprivate var profileOverviewColumns: TableColumnCustomization<ProfileOverviewRow>?
     var sharedProfilePane: ProfilePane?
-    var macRoot = FileManager.default.homeDirectoryForCurrentUser.path
+    var macRoot = Self.startupVolume.path
     var folderTree = false
     var sourceFolderTree: Bool?
     var serverFolderTree: Bool?
@@ -2532,7 +2533,7 @@ final class BackupModel: ObservableObject {
         if settings.workspace == nil {
             let previous = UserDefaults.standard
             settings.workspace = WorkspaceViewSettings(macRoot: previous.string(forKey: "fileBrowserMacRoot")
-                                                       ?? FileManager.default.homeDirectoryForCurrentUser.path,
+                                                       ?? WorkspaceViewSettings.startupVolume.path,
                                                        folderTree: previous.bool(forKey: "fileBrowserShowsFolderTree"))
         }
         let preferred = settings.workspace?.selectedProfile
@@ -3892,9 +3893,10 @@ final class BackupModel: ObservableObject {
         } catch { self.error = error.localizedDescription }
     }
 
-    func chooseFolder(title: String) -> String? {
+    func chooseFolder(title: String, directory: URL? = nil) -> String? {
         let dialog = NSOpenPanel()
         dialog.title = title
+        if let directory { dialog.directoryURL = directory }
         dialog.canChooseDirectories = true
         dialog.canChooseFiles = false
         dialog.canCreateDirectories = true
@@ -5173,7 +5175,6 @@ struct DirschlBackupApp: App {
                 .task { checkAutomaticBackups() }
 #if DIRSCHL_BACKUP_UPDATER
                 .task { updates.start(for: model) }
-                .onChange(of: model.hasActiveJobs) { _, busy in updates.activityChanged(busy) }
 #endif
                 .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in checkAutomaticBackups() }
                 .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didWakeNotification)) { _ in checkAutomaticBackups() }
@@ -5182,11 +5183,10 @@ struct DirschlBackupApp: App {
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button(localized("Über DIRSCHL Backup")) { openWindow(id: "about") }
-#if DIRSCHL_BACKUP_UPDATER
-                Button(localized("Nach Updates suchen …")) { updates.check() }
-                    .disabled(!updates.canCheck || model.hasActiveJobs)
-#endif
             }
+#if DIRSCHL_BACKUP_UPDATER
+            AppUpdateCommands(updates: updates)
+#endif
             CommandGroup(replacing: .undoRedo) {
                 Button(localized("Rückgängig")) { replayHistory(undo: true) }
                     .keyboardShortcut("z", modifiers: .command)
@@ -10732,6 +10732,14 @@ private struct BackupFileBrowser: View {
         return current.deletingLastPathComponent().path
     }
 
+    private var macRootName: String {
+        guard localRoot == WorkspaceViewSettings.startupVolume.path else {
+            return URL(fileURLWithPath: localRoot, isDirectory: true).lastPathComponent
+        }
+        let volume = try? WorkspaceViewSettings.startupVolume.resourceValues(forKeys: [.volumeLocalizedNameKey])
+        return volume?.volumeLocalizedName ?? "Mac"
+    }
+
     var body: some View {
         HSplitView {
             leftPane.frame(minWidth: 210, maxWidth: .infinity, maxHeight: .infinity)
@@ -10863,7 +10871,7 @@ private struct BackupFileBrowser: View {
         .onAppear {
             var directory: ObjCBool = false
             if localRoot.isEmpty || !FileManager.default.fileExists(atPath: localRoot, isDirectory: &directory) || !directory.boolValue {
-                localRoot = FileManager.default.homeDirectoryForCurrentUser.path
+                localRoot = WorkspaceViewSettings.startupVolume.path
             }
         }
         .onDisappear {
@@ -10960,7 +10968,8 @@ private struct BackupFileBrowser: View {
             } trailing: {
                 if left == .local {
                     Button {
-                        if let folder = model.chooseFolder(title: localized("Ordner im Dateimanager öffnen")) {
+                        if let folder = model.chooseFolder(title: localized("Ordner im Dateimanager öffnen"),
+                                                           directory: URL(fileURLWithPath: localRoot, isDirectory: true)) {
                             localRoot = folder
                             mac.path = ""
                         }
@@ -10969,6 +10978,16 @@ private struct BackupFileBrowser: View {
                     }
                     .labelStyle(.iconOnly)
                     .help(localized("Mac-Ordner auswählen"))
+                    .contextMenu {
+                        Button(localized("Startvolume öffnen")) {
+                            localRoot = WorkspaceViewSettings.startupVolume.path
+                            mac.path = ""
+                        }
+                        Button(localized("Benutzerordner öffnen")) {
+                            localRoot = FileManager.default.homeDirectoryForCurrentUser.path
+                            mac.path = ""
+                        }
+                    }
                 }
             }
             if left == .archive {
@@ -11003,8 +11022,7 @@ private struct BackupFileBrowser: View {
             } else if localRoot.isEmpty {
                 ProgressView(localized("Mac-Ordner öffnen …"))
             } else {
-                let name = URL(fileURLWithPath: localRoot, isDirectory: true).lastPathComponent
-                browserPane(.local, state: $mac, root: localRoot, treeTitle: name.isEmpty ? "Mac" : name)
+                browserPane(.local, state: $mac, root: localRoot, treeTitle: macRootName)
             }
             if hasFavoriteBar(left) { favoriteBar(left) }
         }
@@ -11310,9 +11328,10 @@ private struct BackupFileBrowser: View {
             ? model.serverUploadRows(for: profile, folder: value.path, entries: value.entries) : ServerUploadRows()
         let pending = uploads.virtualEntries.filter { !value.filter.isActive || value.filter.matches($0.name) }
         let displayed = pending.isEmpty ? value.visibleEntries : value.sort.ordered(value.visibleEntries + pending)
-        let displayPath = side == .local
+        let fullPath = side == .local
             ? URL(fileURLWithPath: root, isDirectory: true).appending(path: value.path).path
             : root + " /" + value.path
+        let displayPath = side == .local && fullPath == WorkspaceViewSettings.startupVolume.path ? macRootName : fullPath
         return VStack(alignment:.leading,spacing:7) {
             HStack(spacing: 5) {
                 Button {
@@ -11328,7 +11347,7 @@ private struct BackupFileBrowser: View {
                 Text(displayPath)
                     .font(.caption.monospaced())
                     .lineLimit(1).truncationMode(.middle)
-                    .help(displayPath)
+                    .help(fullPath)
                     .contextMenu {
                         ForEach(locationActions(on: side, paths: [value.path], folder: true), id: \.title) { item in
                             Button(item.title, action: item.perform)

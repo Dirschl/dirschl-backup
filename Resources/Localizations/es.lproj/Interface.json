@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "Introduce el nombre, el usuario y la contraseña de la base de datos de destino vacía desde el panel de alojamiento.",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "Revisa la restauración en el navegador y luego iníciala.",
   "Nach Updates suchen …": "Buscar actualizaciones…",
-  "Entwickelt von {0}": "Desarrollado por {0}"
+  "Entwickelt von {0}": "Desarrollado por {0}",
+  "Startvolume öffnen": "Abrir el disco de arranque",
+  "Benutzerordner öffnen": "Abrir la carpeta de inicio"
 }

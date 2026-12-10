@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "أدخل اسم قاعدة بيانات الوجهة الفارغة واسم المستخدم وكلمة المرور من لوحة الاستضافة.",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "راجع عملية الاستعادة في المتصفح ثم ابدأها.",
   "Nach Updates suchen …": "التحقق من وجود تحديثات…",
-  "Entwickelt von {0}": "طوّره {0}"
+  "Entwickelt von {0}": "طوّره {0}",
+  "Startvolume öffnen": "فتح قرص بدء التشغيل",
+  "Benutzerordner öffnen": "فتح المجلد الرئيسي"
 }

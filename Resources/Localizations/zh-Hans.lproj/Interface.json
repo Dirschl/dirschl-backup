@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "在托管管理面板中找到空目标数据库的名称、用户名和密码并填入。",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "在浏览器中检查还原方案，然后启动还原。",
   "Nach Updates suchen …": "检查更新…",
-  "Entwickelt von {0}": "由 {0} 开发"
+  "Entwickelt von {0}": "由 {0} 开发",
+  "Startvolume öffnen": "打开启动磁盘",
+  "Benutzerordner öffnen": "打开个人文件夹"
 }

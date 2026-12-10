@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "Saisissez le nom, l’utilisateur et le mot de passe de la base de destination vide depuis le panneau d’hébergement.",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "Vérifiez la restauration dans le navigateur, puis lancez-la.",
   "Nach Updates suchen …": "Rechercher des mises à jour…",
-  "Entwickelt von {0}": "Développé par {0}"
+  "Entwickelt von {0}": "Développé par {0}",
+  "Startvolume öffnen": "Ouvrir le disque de démarrage",
+  "Benutzerordner öffnen": "Ouvrir le dossier de départ"
 }

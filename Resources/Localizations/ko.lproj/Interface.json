@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "호스팅 관리 화면에서 빈 대상 데이터베이스의 이름, 사용자 이름 및 비밀번호를 확인하고 입력하세요.",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "브라우저에서 복원을 확인한 후 시작하세요.",
   "Nach Updates suchen …": "업데이트 확인…",
-  "Entwickelt von {0}": "개발자 {0}"
+  "Entwickelt von {0}": "개발자 {0}",
+  "Startvolume öffnen": "시동 디스크 열기",
+  "Benutzerordner öffnen": "홈 폴더 열기"
 }

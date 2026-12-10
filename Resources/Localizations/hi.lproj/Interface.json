@@ -841,5 +841,7 @@
   "Trage Name, Benutzer und Kennwort der leeren Zieldatenbank aus dem Hosting-Menü ein.": "होस्टिंग पैनल से खाली गंतव्य डेटाबेस का नाम, उपयोगकर्ता नाम और पासवर्ड दर्ज करें।",
   "Prüfe die Wiederherstellung im Browser und starte sie anschließend.": "ब्राउज़र में बहाली की जाँच करें और फिर उसे शुरू करें।",
   "Nach Updates suchen …": "अपडेट देखें…",
-  "Entwickelt von {0}": "{0} द्वारा विकसित"
+  "Entwickelt von {0}": "{0} द्वारा विकसित",
+  "Startvolume öffnen": "स्टार्टअप डिस्क खोलें",
+  "Benutzerordner öffnen": "होम फ़ोल्डर खोलें"
 }
