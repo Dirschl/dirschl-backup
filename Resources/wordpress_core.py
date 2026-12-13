@@ -1,4 +1,5 @@
 """Verify saved WordPress core files against the public release checksums."""
+from contextlib import closing
 import hashlib
 import http.client
 import json
@@ -38,7 +39,7 @@ def file_checksum(path):
     return digest.hexdigest()
 
 
-def reference_file(version, locale, relative, checksum, directory):
+def reference_file(version, locale, relative, checksum, directory, release_directory=None):
     if not re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,2}', version) or not re.fullmatch(r'[a-zA-Z0-9_]{2,30}', locale):
         raise ValueError('Ungültige WordPress-Version oder Sprache.')
     language = locale.lower().split('_')
@@ -46,19 +47,22 @@ def reference_file(version, locale, relative, checksum, directory):
     packages = [(f'{host}.wordpress.org', f'/wordpress-{version}-{locale}.zip') for host in hosts]
     packages.append(('downloads.wordpress.org', f'/release/wordpress-{version}.zip'))
     original = directory / relative.rsplit('/', 1)[-1]
-    package = directory / '.release.zip'
     for host, url_path in packages:
-        connection = http.client.HTTPSConnection(host, timeout=60)
+        package = (release_directory or directory) / ('.release-' + host + '.zip')
         try:
-            connection.request('GET', url_path)
-            with connection.getresponse() as response:
-                if response.status != 200:
-                    continue
-                with package.open('wb') as stream:
-                    for block in iter(lambda: response.read(1024 * 1024), b''):
-                        if stream.tell() + len(block) > 128 * 1024 * 1024:
-                            raise ValueError('Das offizielle WordPress-Paket ist zu groß.')
-                        stream.write(block)
+            if not package.exists():
+                with closing(http.client.HTTPSConnection(host, timeout=60)) as connection:
+                    connection.request('GET', url_path)
+                    with connection.getresponse() as response:
+                        if response.status != 200:
+                            continue
+                        pending = package.with_suffix('.pending')
+                        with pending.open('wb') as stream:
+                            for block in iter(lambda: response.read(1024 * 1024), b''):
+                                if stream.tell() + len(block) > 128 * 1024 * 1024:
+                                    raise ValueError('Das offizielle WordPress-Paket ist zu groß.')
+                                stream.write(block)
+                        pending.replace(package)
             with ZipFile(package) as archive:
                 member = archive.getinfo('wordpress/' + relative)
                 if member.is_dir() or member.file_size > REPAIR_FILE_LIMIT:
@@ -70,8 +74,8 @@ def reference_file(version, locale, relative, checksum, directory):
         except (BadZipFile, KeyError):
             continue
         finally:
-            connection.close()
-            package.unlink(missing_ok=True)
+            if release_directory is None:
+                package.unlink(missing_ok=True)
     raise ValueError('Die Originaldatei konnte aus dem offiziellen WordPress-Paket nicht mit passender Prüfsumme geladen werden.')
 
 
@@ -152,6 +156,7 @@ def compare(folder, progress, fetch=release_checksums):
     if not checksums:
         return {**report, 'state': 'noChecksums'}
     progress('WordPress-Kerndateien vergleichen')
+    missing = []
 
     def issue(path, kind):
         report['issueCount'] += 1
@@ -162,6 +167,9 @@ def compare(folder, progress, fetch=release_checksums):
         if kind == 'optionalMissing':
             report['optionalMissingCount'] += 1
         entry = {'path': path, 'kind': kind}
+        if kind in ('missing', 'optionalMissing'):
+            missing.append(entry)
+            return
         indicators = php_loader_indicators(site / path) if kind in ('modified', 'additional') else []
         if indicators:
             report['suspiciousCount'] += 1
@@ -169,10 +177,8 @@ def compare(folder, progress, fetch=release_checksums):
         issues = report['issues']
         if len(issues) < 100:
             issues.append(entry)
-        elif kind != 'optionalMissing':
-            replace = next((index for index in range(len(issues) - 1, -1, -1) if issues[index]['kind'] == 'optionalMissing'), None)
-            if replace is None and indicators:
-                replace = next((index for index in range(len(issues) - 1, -1, -1) if not issues[index].get('indicators')), None)
+        elif indicators:
+            replace = next((index for index in range(len(issues) - 1, -1, -1) if not issues[index].get('indicators')), None)
             if replace is not None:
                 issues[replace] = entry
 
@@ -198,5 +204,7 @@ def compare(folder, progress, fetch=release_checksums):
                 relative = (Path(parent) / name).relative_to(site).as_posix()
                 if relative not in checksums:
                     issue(relative, 'additional')
+    report['issues'].extend(missing)
+    report['missingCount'] = len(missing)
     report['state'] = 'differences' if report['issueCount'] else 'matches'
     return report

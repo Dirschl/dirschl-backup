@@ -1,5 +1,11 @@
 # DIRSCHL Backup release notes
 
+## 1.0.2
+
+- ClamAV reports link directly to files that could not be fully scanned. Exclude individual files or the full list from future backups, or stop flagging those scan gaps. Malware findings still appear.
+- Upload missing WordPress core files in one action using verified originals from the matching WordPress release. Existing server files with different content are preserved.
+- Ignore selected missing WordPress core files or apply the exception to the full list. Review or undo saved exceptions in the profile’s Security tab.
+
 ## 1.0.1
 
 - The Mac pane opens the startup disk on first use and shows its volume name. The folder button also offers shortcuts to the startup disk and the home folder.

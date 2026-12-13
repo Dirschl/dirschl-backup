@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Verify that the core comparison reads saved files and classifies differences."""
+import contextlib
 import hashlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -53,7 +55,9 @@ with tempfile.TemporaryDirectory() as name:
         **{f'wp-admin/missing-{index}.php': '0'*32 for index in range(101)}, **expected,
     })
     assert truncated['modifiedCount'] == 1
-    assert all(issue['kind'] != 'modified' for issue in truncated['issues'])
+    assert truncated['missingCount'] == 102
+    assert sum(issue['kind'] == 'missing' for issue in truncated['issues']) == 102
+    assert any(issue['kind'] == 'modified' for issue in truncated['issues'])
 
     # This file is a static parser fixture. It is never executed.
     test_php = b"<?php\n$data = '" + (b'A' * 300) + b"';\nif (false) { eval(base64_decode($data)); }\n"
@@ -107,4 +111,63 @@ with tempfile.TemporaryDirectory() as name:
         else:
             raise AssertionError('Ein Pfad ohne Befund wurde für die Quarantäne zugelassen.')
 
-print('WordPress-Referenz, PHP-Indikatoren, kombinierte Prüfungen und lokale Quarantäne geprüft.')
+with tempfile.TemporaryDirectory() as name:
+    root = Path(name)
+    server, quarantine = root / 'server', root / 'quarantine'
+    quarantine.mkdir()
+    version_path = 'wp-includes/version.php'
+    version_file = server / version_path
+    version_file.parent.mkdir(parents=True)
+    version_file.write_bytes(content[version_path])
+    first, changed, last = 'wp-admin/first.php', 'wp-admin/changed.php', 'wp-admin/last.php'
+    paths = [first, changed, last]
+    changed_file = server / changed
+    changed_file.parent.mkdir()
+    changed_file.write_bytes(b'changed after backup')
+    official = b'verified original'
+    checksums = {path: hashlib.md5(official, usedforsecurity=False).hexdigest() for path in paths}
+    report = {'version': '6.8.3', 'locale': 'de_DE', 'issues': [{'path': path, 'kind': 'missing'} for path in paths]}
+    report_path = root / 'report.json'
+    payload = {'profile': {'transport': 'https'}, 'snapshot': 'plain-test',
+               'wordpressRepair': {'kind': 'missing', 'paths': paths}}
+
+    def file_on_server(tree, path, workspace, *, limit):
+        file = tree / path
+        return file if file.is_file() else None
+
+    release_directories = set()
+
+    def reference(version, locale, path, checksum, scratch, releases):
+        assert (version, locale, checksum) == ('6.8.3', 'de_DE', checksums[path])
+        assert releases is not None
+        release_directories.add(releases)
+        file = scratch / Path(path).name
+        file.write_bytes(official)
+        return file
+
+    def publish(tree, path, file):
+        with (tree / path).open('xb') as destination:
+            destination.write(file.read_bytes())
+
+    with patch.multiple(backup, backup_locks=lambda _: contextlib.nullcontext(),
+                        load_saved_security_report=lambda *_: (report_path, report), profile_storage=lambda _: (root, False),
+                        snapshot_source=lambda *_: None, quarantine_folder=lambda _: quarantine,
+                        open_core_repair_tree=lambda *_: server, read_core_repair_file=file_on_server,
+                        add_compared_core_file=publish, list_security_quarantine=lambda _: {}), \
+         patch.object(backup, 'progress'), patch.object(wordpress_core, 'release_checksums', return_value=checksums), \
+         patch.object(wordpress_core, 'reference_file', side_effect=reference):
+        try:
+            backup.repair_wordpress_core({**payload, 'wordpressRepair': {'kind': 'missing', 'paths': paths + ['wp-admin/unknown.php']}})
+        except backup.BackupError:
+            assert not (server / first).exists()
+        else:
+            raise AssertionError('Die Sammelreparatur hat eine Datei ohne Prüfbefund zugelassen.')
+        reply = backup.repair_wordpress_core(payload)
+        assert len(reply['wordpressRepairErrors']) == 1 and changed in reply['wordpressRepairErrors'][0]
+        assert changed_file.read_bytes() == b'changed after backup'
+        assert (server / first).read_bytes() == (server / last).read_bytes() == official
+        assert len(release_directories) == 1
+        receipts = json.loads(report_path.read_text())['liveRepairs']
+        assert [receipt['path'] for receipt in receipts] == [first, last]
+
+print('WordPress-Referenz, PHP-Indikatoren, kombinierte Prüfungen, Quarantäne und Sammelreparatur geprüft.')

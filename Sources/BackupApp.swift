@@ -345,6 +345,9 @@ struct Profile: Codable, Identifiable {
     var excludeWAV: Bool?
     var excludeAlbumZIPs: Bool?
     var excludedFolders: [String]? = []
+    var excludedFiles: [String]?
+    var ignoredMalwareGaps: [String]?
+    var ignoredMissingWordPressFiles: [String]?
     var encryptArchive: Bool?
     var backupDestination: String?
     var linkedBackupFolder: LinkedBackupFolder?
@@ -1078,8 +1081,9 @@ struct MigrationSelection: Encodable {
 }
 
 struct WordPressRepairSelection: Encodable, Sendable {
-    let path: String
+    var path: String? = nil
     let kind: String
+    var paths: [String]? = nil
 }
 
 struct SecurityQuarantineSelection: Encodable, Sendable {
@@ -1546,7 +1550,7 @@ struct MalwareReport: SecurityReport, Identifiable, Sendable {
     let state: String
     let findingCount: Int
     let findings: [MalwareFinding]
-    let skipped: Int
+    var skipped: Int
     let checked: Int?
     let empty: Int?
     let gaps: [Gap]?
@@ -1560,13 +1564,26 @@ struct MalwareReport: SecurityReport, Identifiable, Sendable {
 
     var id: String { snapshot }
     var hasFindings: Bool { findingCount > 0 }
-    var passedScan: Bool { state == "clean" && skipped == 0 && error == nil && signatureUpdateError == nil && !hasFindings }
+    var passedScan: Bool {
+        (state == "clean" || (state == "partial" && (checked ?? 0) > 0))
+            && skipped == 0 && error == nil && signatureUpdateError == nil && !hasFindings
+    }
+
+    func applyingExceptions(_ paths: Set<Data>) -> Self {
+        var report = self
+        let hidden = (gaps ?? []).reduce(0) { count, gap in
+            count + min(gap.count, gap.paths.filter { paths.contains(Data($0.utf8)) }.count)
+        }
+        report.skipped = max(0, skipped - hidden)
+        return report
+    }
 
     var summary: String {
         switch state {
         case "found": localized("ClamAV-Funde · {0}", findingCount)
         case "clean" where signatureUpdateError == nil: localized("ClamAV · Keine Funde")
         case "clean": localized("ClamAV · Keine Funde mit vorhandenen Signaturen")
+        case "partial" where skipped == 0 && (checked ?? 0) > 0: localized("ClamAV · Keine Funde")
         case "partial" where (checked ?? 0) > 0: localized("ClamAV · Keine Funde, {0} nicht vollständig geprüft", skipped)
         case "partial": localized("ClamAV · Prüfung unvollständig")
         case "noFiles": localized("ClamAV · Keine Dateien zum Prüfen")
@@ -1635,15 +1652,16 @@ struct WordPressCoreReport: SecurityReport, Sendable {
         }
     }
 
-    let state: String
+    var state: String
     let checked: Int
-    let issueCount: Int
+    var issueCount: Int
     let modifiedCount: Int?
     let unreadableCount: Int?
     var suspiciousCount: Int? = nil
     var optionalMissingCount: Int? = nil
+    var missingCount: Int? = nil
     var liveRepairs: [LiveRepair]? = nil
-    let issues: [Issue]
+    var issues: [Issue]
     let version: String?
     let locale: String?
     let error: String?
@@ -1654,6 +1672,21 @@ struct WordPressCoreReport: SecurityReport, Sendable {
 
     private var optionalMissing: Int {
         optionalMissingCount ?? issues.filter(\.isOptionalMissing).count
+    }
+
+    var missingIssues: [Issue] { issues.filter { $0.repairKind == "missing" } }
+
+    var listsAllMissing: Bool { missingCount != nil || issues.count == issueCount }
+
+    func applyingExceptions(_ paths: Set<Data>) -> Self {
+        let ignored = missingIssues.filter { paths.contains(Data($0.path.utf8)) }
+        guard !ignored.isEmpty else { return self }
+        var report = self
+        report.optionalMissingCount = max(0, optionalMissing - ignored.filter(\.isOptionalMissing).count)
+        report.issueCount = max(0, issueCount - ignored.count)
+        report.issues.removeAll { $0.repairKind == "missing" && paths.contains(Data($0.path.utf8)) }
+        if report.state == "differences" && report.issueCount == 0 { report.state = "matches" }
+        return report
     }
 
     private var requiredIssues: Int { max(0, issueCount - optionalMissing) }
@@ -1861,6 +1894,7 @@ struct Reply: Decodable, Sendable {
     var malwareStatus: MalwareScannerStatus?
     var malwareReport: MalwareReport?
     var wordpressCoreReport: WordPressCoreReport?
+    var wordpressRepairErrors: [String]?
     var quarantineEntries: [SecurityQuarantineEntry]?
     fileprivate var profileArchiveOverview: ProfileArchiveOverview?
 
@@ -3130,9 +3164,11 @@ final class BackupModel: ObservableObject {
             newest = candidates.filter { $0.0 != nil && $0.1 != nil }
                 .max { ($0.1 ?? .distantPast) < ($1.1 ?? .distantPast) }?.0
         }
+        let malwareExceptions = Set((profile.ignoredMalwareGaps ?? []).map { Data($0.utf8) })
+        let coreExceptions = Set((profile.ignoredMissingWordPressFiles ?? []).map { Data($0.utf8) })
         return ProfileSecurityBadge(newest: newest,
-                                    malware: relevantReports(malwareReports[profile.id], for: profile),
-                                    core: relevantReports(wordpressCoreReports[profile.id], for: profile),
+                                    malware: relevantReports(malwareReports[profile.id], for: profile).map { $0.applyingExceptions(malwareExceptions) },
+                                    core: relevantReports(wordpressCoreReports[profile.id], for: profile).map { $0.applyingExceptions(coreExceptions) },
                                     scanning: securityProgress(for: profile) != nil,
                                     defaultEncryption: profile.usesEncryption)
     }
@@ -4837,6 +4873,7 @@ final class BackupModel: ObservableObject {
                         serverTrashRevision = UUID()
                     }
                     if let detail = reply.moveError { error = detail }
+                    if let failures = reply.wordpressRepairErrors, !failures.isEmpty { error = failures.joined(separator: "\n") }
                     if let fileAction, fileAction.side == "remote",
                        ["delete", "serverTrashApply", "serverTrashRedo"].contains(fileAction.command) {
                         let paths = reply.moveError == nil ? fileAction.paths : reply.trashReceipts?.map(\.path) ?? []
@@ -5689,7 +5726,8 @@ fileprivate struct ProfileOverviewRow: Identifiable {
     var name: String { profile.name }
     var connection: String { profile.fileTransport.label }
     var exclusions: Int {
-        (profile.excludedFolders?.count ?? 0) + profile.excludes.split(whereSeparator: \.isNewline)
+        (profile.excludedFolders?.count ?? 0) + (profile.excludedFiles?.count ?? 0)
+            + profile.excludes.split(whereSeparator: \.isNewline)
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
     }
     var scope: String {
@@ -6787,14 +6825,67 @@ private struct ProfileDetail: View {
         let all: Bool
     }
 
+    private enum SecurityFileRule: CaseIterable {
+        case backupExclusion, malwareGap, missingCore
+
+        var storage: WritableKeyPath<Profile, [String]?> {
+            switch self {
+            case .backupExclusion: \.excludedFiles
+            case .malwareGap: \.ignoredMalwareGaps
+            case .missingCore: \.ignoredMissingWordPressFiles
+            }
+        }
+
+        func title(enabled: Bool) -> String {
+            switch self {
+            case .backupExclusion:
+                localized(enabled ? "Wieder in die Sicherung aufnehmen" : "Künftig aus der Sicherung ausschließen")
+            case .malwareGap:
+                localized(enabled ? "Wieder als mögliches Problem melden" : "Nicht mehr als mögliches Problem melden")
+            case .missingCore:
+                localized(enabled ? "Fehlende Dateien wieder melden" : "Fehlende Dateien bei Prüfung ignorieren")
+            }
+        }
+
+        func path(for gap: String) -> String? {
+            guard self == .backupExclusion else { return gap == "site" ? nil : gap }
+            guard gap.hasPrefix("site/") else { return nil }
+            let path = String(gap.dropFirst(5))
+            guard !path.contains(where: { "\0\r\n\\".contains($0) }),
+                  path.split(separator: "/", omittingEmptySubsequences: false).allSatisfy({
+                      !$0.isEmpty && $0 != "." && $0 != ".." && !$0.hasPrefix("DIRSCHL-Unicode-")
+                  }) else { return nil }
+            return path
+        }
+    }
+
+    private func ruleButton(_ rule: SecurityFileRule, paths: [String]) -> some View {
+        let current = profile[keyPath: rule.storage] ?? []
+        let keys = Set(current.map { Data($0.utf8) })
+        let selected = Set(paths.map { Data($0.utf8) })
+        let enabled = !selected.isEmpty && selected.isSubset(of: keys)
+        return Button(rule.title(enabled: enabled)) {
+            var seen = keys
+            profile[keyPath: rule.storage] = enabled
+                ? current.filter { !selected.contains(Data($0.utf8)) }
+                : current + paths.filter { seen.insert(Data($0.utf8)).inserted }
+            if rule == .backupExclusion { model.estimates.removeValue(forKey: profile.id) }
+        }
+        .disabled(selected.isEmpty)
+    }
+
     private struct WordPressRepairPrompt {
         let profileID: UUID
         let address: [String]
-        let issue: WordPressCoreReport.Issue
+        let issues: [WordPressCoreReport.Issue]
         let snapshot: Snapshot
 
+        var issue: WordPressCoreReport.Issue { issues[0] }
+        var isBatch: Bool { issues.count > 1 }
+
         var explanation: String {
-            switch issue.repairKind {
+            if isBatch { return localized("Ergänzt {0} fehlende Dateien aus der offiziellen WordPress-Version.", issues.count) }
+            return switch issue.repairKind {
             case "missing": localized("Ergänzt die fehlende Datei aus der offiziellen WordPress-Version.")
             case "modified": localized("Ersetzt die Datei durch das offizielle WordPress-Original und speichert eine Kopie der bisherigen Datei in der lokalen Quarantäne.")
             default: localized("Entfernt die zusätzliche Datei und speichert eine Kopie in der lokalen Quarantäne.")
@@ -6881,17 +6972,20 @@ private struct ProfileDetail: View {
                 Text(localized("Der Stand vom {0} für „{1}“ wird endgültig gelöscht.", prompt.snapshots.first?.displayDate ?? "", profile.name))
             }
         }
-        .alert(localized("WordPress-Datei auf dem Server reparieren?"),
+        .alert(localized(wordpressRepairPrompt?.isBatch == true ? "Fehlende Dateien auf den Server hochladen?" : "WordPress-Datei auf dem Server reparieren?"),
                isPresented: Binding(get: { wordpressRepairPrompt != nil }, set: { if !$0 { wordpressRepairPrompt = nil } }),
                presenting: wordpressRepairPrompt) { prompt in
             Button(localized("Abbrechen"), role: .cancel) {}
             Button(localized("Reparieren"), role: prompt.issue.repairKind == "missing" ? nil : .destructive) {
                 guard profile.id == prompt.profileID, profile.editAddress == prompt.address else { return }
+                let selection = prompt.isBatch
+                    ? WordPressRepairSelection(kind: "missing", paths: prompt.issues.map(\.path))
+                    : WordPressRepairSelection(path: prompt.issue.path, kind: prompt.issue.repairKind)
                 model.launch("repairWordPressCore", profile: profile, snapshot: prompt.snapshot,
-                             wordpressRepair: WordPressRepairSelection(path: prompt.issue.path, kind: prompt.issue.repairKind))
+                             wordpressRepair: selection)
             }
         } message: { prompt in
-            Text("\(profile.name) · \(prompt.issue.path)\n\n\(prompt.explanation)")
+            Text([profile.name, prompt.isBatch ? nil : prompt.issue.path, prompt.explanation].compactMap { $0 }.joined(separator: "\n"))
         }
         .onAppear {
             if !model.keepsProfilePane && model.profileView(profile.id).pane == nil {
@@ -7701,12 +7795,18 @@ private struct ProfileDetail: View {
                     Text(localized("Bei neuen Sicherungen automatisch aktiv."))
                         .font(.callout).foregroundStyle(.secondary)
                     if let core {
-                        Text(core.summary)
-                            .foregroundStyle(core.hasConfirmedDifferences ? Color.red : (core.hasUnreadableFiles ? .orange : .primary))
+                        let effective = core.applyingExceptions(Set((profile.ignoredMissingWordPressFiles ?? []).map { Data($0.utf8) }))
+                        Text(effective.summary)
+                            .foregroundStyle(effective.hasConfirmedDifferences ? Color.red : (effective.hasUnreadableFiles ? .orange : .primary))
+                        if effective.issueCount < core.issueCount {
+                            Text(localized("Ignorierte fehlende Dateien · {0}", core.issueCount - effective.issueCount))
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
                         let release = [core.version, core.locale].compactMap { $0 }.joined(separator: " · ")
                         Text(release.isEmpty ? core.dateFormatted : release + " · " + core.dateFormatted)
                             .font(.callout).foregroundStyle(.secondary)
                         if let error = core.error { Text(error).font(.callout).textSelection(.enabled) }
+                        wordpressMissingActions(core, effective: effective, snapshot: snapshot, busy: progress != nil)
                         if !core.issues.isEmpty {
                             DisclosureGroup(localized("Abweichungen anzeigen")) {
                                 LazyVStack(alignment: .leading, spacing: 8) {
@@ -7732,10 +7832,13 @@ private struct ProfileDetail: View {
                                             if let snapshot, issue.canRepair(on: profile) {
                                                 Button(issue.repairLabel) {
                                                     wordpressRepairPrompt = WordPressRepairPrompt(profileID: profile.id, address: profile.editAddress,
-                                                                                                 issue: issue, snapshot: snapshot)
+                                                                                                 issues: [issue], snapshot: snapshot)
                                                 }
                                                 .disabled(progress != nil || !model.canLaunch("repairWordPressCore", profile: profile))
                                                 .font(.callout)
+                                            }
+                                            if issue.repairKind == "missing" {
+                                                ruleButton(.missingCore, paths: [issue.path]).font(.callout)
                                             }
                                         }
                                     }
@@ -7755,8 +7858,57 @@ private struct ProfileDetail: View {
             } label: {
                 Label(localized("WordPress-Dateivergleich"), systemImage: "checkmark.seal")
             }
+            if SecurityFileRule.allCases.contains(where: { !(profile[keyPath: $0.storage] ?? []).isEmpty }) {
+                DisclosureGroup(localized("Gespeicherte Ausnahmen")) {
+                    LazyVStack(alignment: .leading, spacing: 8) {
+                        securityRules(.backupExclusion)
+                        securityRules(.malwareGap)
+                        securityRules(.missingCore)
+                    }
+                    .padding(.vertical, 7)
+                }
+            }
             quarantineSection
         }
+    }
+
+    private func securityRules(_ rule: SecurityFileRule) -> some View {
+        ForEach(Array((profile[keyPath: rule.storage] ?? []).enumerated()), id: \.offset) { _, path in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(path).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                ruleButton(rule, paths: [path]).font(.callout)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func wordpressMissingActions(_ core: WordPressCoreReport, effective: WordPressCoreReport,
+                                         snapshot: Snapshot?, busy: Bool) -> some View {
+        if !core.missingIssues.isEmpty {
+            let pending = effective.missingIssues.filter { core.liveRepair(for: $0, on: profile) == nil }
+            ViewThatFits(in: .horizontal) {
+                HStack { wordpressMissingButtons(core, pending: pending, snapshot: snapshot, busy: busy) }
+                VStack(alignment: .leading) { wordpressMissingButtons(core, pending: pending, snapshot: snapshot, busy: busy) }
+            }
+            if !core.listsAllMissing {
+                Text(localized("Ein neuer Vergleich lädt die vollständige Liste fehlender Dateien."))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func wordpressMissingButtons(_ core: WordPressCoreReport, pending: [WordPressCoreReport.Issue],
+                                         snapshot: Snapshot?, busy: Bool) -> some View {
+        Button(localized("Alle fehlenden Dateien hochladen")) {
+            guard let snapshot, !pending.isEmpty else { return }
+            wordpressRepairPrompt = WordPressRepairPrompt(profileID: profile.id, address: profile.editAddress,
+                                                         issues: pending, snapshot: snapshot)
+        }
+        .disabled(snapshot == nil || pending.isEmpty || !core.listsAllMissing || busy
+                  || pending.contains { !$0.canRepair(on: profile) } || !model.canLaunch("repairWordPressCore", profile: profile))
+        ruleButton(.missingCore, paths: core.missingIssues.map(\.path))
+            .disabled(!core.listsAllMissing)
     }
 
     private func securityFindings(_ badge: ProfileSecurityBadge, snapshots: [Snapshot]) -> some View {
@@ -7832,15 +7984,35 @@ private struct ProfileDetail: View {
     }
 
     private func malwareReportButton(_ report: MalwareReport) -> some View {
-        Button { selectedMalwareReport = report } label: {
-            Label(report.summary, systemImage: report.hasFindings ? "exclamationmark.shield.fill" : "shield")
+        let effective = report.applyingExceptions(Set((profile.ignoredMalwareGaps ?? []).map { Data($0.utf8) }))
+        return HStack(spacing: 4) {
+            if effective.skipped > 0 {
+                let clean = !report.hasFindings && report.state == "partial" && (report.checked ?? 0) > 0
+                Label(clean ? localized("ClamAV · Keine Funde") + "," : effective.summary,
+                      systemImage: report.hasFindings ? "exclamationmark.shield.fill" : "shield")
+                    .foregroundStyle(report.hasFindings ? Color.red : .primary)
+                Button { selectedMalwareReport = report } label: {
+                    Text(localized("{0} nicht vollständig geprüft", effective.skipped))
+                        .underline()
+                        .foregroundStyle(.orange)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isLink)
+            } else {
+                Button { selectedMalwareReport = report } label: {
+                    Label(effective.summary, systemImage: report.hasFindings ? "exclamationmark.shield.fill" : "shield")
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(report.hasFindings ? Color.red : Color.accentColor)
+            }
         }
-        .buttonStyle(.borderless)
-        .foregroundStyle(report.hasFindings ? Color.red : Color.accentColor)
     }
 
     private func malwareReportSheet(_ report: MalwareReport) -> some View {
         let gaps = report.gaps ?? []
+        let gapPaths = gaps.flatMap(\.paths)
+        let allPathsKnown = gapPaths.count == report.skipped
+        let acknowledged = report.skipped - report.applyingExceptions(Set((profile.ignoredMalwareGaps ?? []).map { Data($0.utf8) })).skipped
         return VStack(alignment: .leading, spacing: 12) {
             Label(report.summary, systemImage: report.hasFindings ? "exclamationmark.shield.fill" : "shield")
                 .font(.headline)
@@ -7853,6 +8025,9 @@ private struct ProfileDetail: View {
             }
             if report.skipped > 0 {
                 Text(localized("Nicht vollständig geprüft · {0}", report.skipped)).fontWeight(.medium)
+                if acknowledged > 0 {
+                    Text(localized("Ausgeblendete Prüflücken · {0}", acknowledged)).foregroundStyle(.secondary)
+                }
                 if report.gaps == nil {
                     Text(localized("Ein neuer Scan zeigt die Gründe und Dateipfade."))
                         .font(.callout).foregroundStyle(.secondary)
@@ -7882,8 +8057,16 @@ private struct ProfileDetail: View {
                         ForEach(gaps) { gap in
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(gap.title + " · " + gap.count.formatted()).fontWeight(.medium)
-                                ForEach(gap.paths, id: \.self) { path in
-                                    Text(path).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                                ForEach(Array(gap.paths.enumerated()), id: \.offset) { _, path in
+                                    HStack {
+                                        Text(path).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                                        Spacer()
+                                        Menu(localized("Aktionen")) {
+                                            ruleButton(.backupExclusion, paths: [path].compactMap(SecurityFileRule.backupExclusion.path))
+                                            ruleButton(.malwareGap, paths: [path].compactMap(SecurityFileRule.malwareGap.path))
+                                        }
+                                        .fixedSize()
+                                    }
                                 }
                                 if !gap.paths.isEmpty && gap.count > gap.paths.count {
                                     Text(localized("Weitere Einträge · {0}", gap.count - gap.paths.count))
@@ -7896,12 +8079,39 @@ private struct ProfileDetail: View {
                 }
                 .frame(minHeight: 110, maxHeight: 310)
             }
-            Button(localized("Schließen")) { selectedMalwareReport = nil }
-                .keyboardShortcut(.cancelAction)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            if !gapPaths.isEmpty {
+                Text(localized("Ausgeschlossene Dateien fehlen in künftigen Sicherungen. Ausgeblendete Prüflücken bleiben im Bericht sichtbar."))
+                    .font(.callout).foregroundStyle(.secondary)
+                if !allPathsKnown {
+                    Text(localized("Sammelaktionen benötigen einen Dateipfad für jeden Eintrag."))
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            HStack {
+                Spacer()
+                if !gapPaths.isEmpty {
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            malwareGapActions(gapPaths)
+                        }
+                        Menu(localized("Für alle Dateien")) {
+                            malwareGapActions(gapPaths)
+                        }
+                    }
+                    .disabled(!allPathsKnown)
+                }
+                Button(localized("Schließen")) { selectedMalwareReport = nil }
+                    .keyboardShortcut(.cancelAction)
+            }
         }
         .padding(20)
-        .frame(minWidth: 560, maxWidth: 560, minHeight: report.hasFindings || !gaps.isEmpty ? 300 : 180)
+        .frame(minWidth: 660, maxWidth: 660, minHeight: report.hasFindings || !gaps.isEmpty ? 300 : 180)
+    }
+
+    @ViewBuilder
+    private func malwareGapActions(_ paths: [String]) -> some View {
+        ruleButton(.backupExclusion, paths: paths.compactMap(SecurityFileRule.backupExclusion.path))
+        ruleButton(.malwareGap, paths: paths.compactMap(SecurityFileRule.malwareGap.path))
     }
 
     private func field(_ label: String, _ value: Binding<String>, _ placeholder: String) -> some View {
@@ -12641,12 +12851,19 @@ private struct FolderScopeView: View {
         GroupBox(localized("Ordner für die Sicherung")) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(excluded.isEmpty && profile.excludes.isEmpty ? localized("Alles ausgewählt") : localized("{0} Ordner abgewählt", excluded.count))
-                        .font(.callout.weight(.medium))
-                    Spacer()
                     if !excluded.isEmpty || !profile.excludes.isEmpty {
+                        Text(localized("{0} Ordner abgewählt", excluded.count)).font(.callout.weight(.medium))
+                    } else if (profile.excludedFiles ?? []).isEmpty {
+                        Text(localized("Alles ausgewählt")).font(.callout.weight(.medium))
+                    }
+                    if let files = profile.excludedFiles, !files.isEmpty {
+                        Text(localized("Ausgeschlossene Dateien · {0}", files.count)).font(.callout)
+                    }
+                    Spacer()
+                    if !excluded.isEmpty || !profile.excludes.isEmpty || !(profile.excludedFiles ?? []).isEmpty {
                         Button(localized("Alles auswählen")) {
                             profile.excludedFolders = []
+                            profile.excludedFiles = nil
                             profile.excludes = ""
                             model.estimates.removeValue(forKey: profile.id)
                         }

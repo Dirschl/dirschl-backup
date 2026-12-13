@@ -81,7 +81,7 @@ def test_wordpress_core_repair(payload, site):
     profile = {**payload['profile'], 'encryptArchive': False}
     request = {**payload, 'profile': profile}
 
-    def reference(release_version, locale, path, checksum, directory):
+    def reference(release_version, locale, path, checksum, directory, release_directory=None):
         assert (release_version, locale, checksum) == ('6.8.3', 'en_US', official[path])
         result = directory / Path(path).name
         result.write_bytes(release[path])
@@ -128,8 +128,11 @@ def test_wordpress_core_repair(payload, site):
         assert not (site / 'wp-admin/admin.php').exists()
         (site / 'wp-includes/version.php').write_bytes(version)
 
-        for path, kind in kinds.items():
-            repair(path, 'missing' if kind == 'optionalMissing' else kind)
+        batch = engine.operation({**request, 'action': 'repairWordPressCore', 'snapshot': identifier,
+                                  'wordpressRepair': {'kind': 'missing', 'paths': ['wp-admin/admin.php', 'readme.html']}})
+        assert not batch['wordpressRepairErrors']
+        assert {receipt['path'] for receipt in batch['wordpressCoreReport']['liveRepairs']} == {'wp-admin/admin.php', 'readme.html'}
+        repair('wp-admin/extra.php', 'additional')
         report = repair('wp-admin/index.php', 'modified')['wordpressCoreReport']
         assert len(report['liveRepairs']) == 4
         assert not additional.exists()

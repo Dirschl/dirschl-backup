@@ -282,6 +282,10 @@ def folder_exclusions(profile):
     return {SERVER_TRASH_NAME} | {relative_path(folder) for folder in profile.get('excludedFolders') or []}
 
 
+def file_exclusions(profile):
+    return {relative_path(path) for path in profile.get('excludedFiles') or []}
+
+
 def endpoint(profile):
     host, user = profile['host'].strip(), profile['user'].strip()
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', host):
@@ -333,6 +337,9 @@ def rsync_website(profile, target, patterns, dry_run):
     for folder in sorted(folder_exclusions(profile)):
         escaped = ''.join('\\' + char if char in '*?[]' else char for char in folder)
         args.extend(['--exclude', '/' + escaped + '/'])
+    for path in sorted(file_exclusions(profile)):
+        escaped = ''.join('\\' + char if char in '*?[]' else char for char in path)
+        args.extend(['--exclude', '/' + escaped])
     if profile['transport'] == 'local':
         root = Path(site_root(profile)).resolve(strict=True)
         if not root.is_dir() or root in target.resolve().parents:
@@ -566,6 +573,7 @@ def ftps_website(profile, secret, target, patterns, *, wordpress_password='', co
                  connector_metadata=None):
     root = '' if connector_key or sftp else site_root(profile)
     ignored_folders = folder_exclusions(profile)
+    ignored_files = file_exclusions(profile)
     total = 0
     seen = {}
     original_paths = set()
@@ -591,7 +599,7 @@ def ftps_website(profile, secret, target, patterns, *, wordpress_password='', co
     def select_entry(path, kind, size=None, modified=None):
         nonlocal total, files_found
         is_directory = kind == 'dir'
-        if (is_directory and path in ignored_folders) or excluded(path, directory=is_directory, patterns=patterns):
+        if path in (ignored_folders if is_directory else ignored_files) or excluded(path, directory=is_directory, patterns=patterns):
             return False
         if path in original_paths:
             raise BackupError(f'Die Dateiliste meldet „{path}“ mehrfach.')
@@ -5489,6 +5497,15 @@ def scan_backup_files(folder, report_progress):
         refresh_problem = str(error)
     try:
         report = malware_scan.scan(malware_directory(), folder, run, report_progress)
+        name_map = folder / UNICODE_PATHS_FILE
+        if report['skipped'] and name_map.is_file() and not name_map.is_symlink():
+            with contextlib.suppress(OSError, ValueError):
+                stored_names = json.loads(name_map.read_text(encoding='utf-8'))
+                if isinstance(stored_names, dict):
+                    originals = {unicodedata.normalize('NFC', 'site/' + stored): 'site/' + original
+                                 for original, stored in stored_names.items() if isinstance(stored, str)}
+                    for gap in report['gaps']:
+                        gap['paths'] = [originals.get(unicodedata.normalize('NFC', path), path) for path in gap['paths']]
         if refresh_problem:
             report['signatureUpdateError'] = refresh_problem
         return report
@@ -5703,21 +5720,32 @@ def repair_wordpress_core(payload):
     import wordpress_core
 
     selection = payload.get('wordpressRepair') or {}
-    path = manager_path(selection.get('path'))
     kind = selection.get('kind')
+    requested = selection.get('paths')
+    batch = requested is not None
+    if batch and (kind != 'missing' or not isinstance(requested, list) or not requested):
+        raise BackupError('Nur fehlende WordPress-Dateien können gemeinsam ergänzt werden.')
+    paths = list(dict.fromkeys(manager_path(path) for path in (requested if batch else [selection.get('path')])))
     identifier = payload.get('snapshot') or ''
     profile = payload['profile']
-    if path == 'wp-config.php' or path == 'wp-content' or path.startswith('wp-content/') or kind not in ('missing', 'modified', 'additional'):
-        raise BackupError('Diese Datei ist für die WordPress-Reparatur nicht vorgesehen.')
-    if kind == 'additional' and (not path.startswith(wordpress_core.CORE_DIRECTORIES)
-            or path.rsplit('/', 1)[-1].casefold() in ('.htaccess', '.user.ini', 'web.config', 'wp-config.php', 'php.ini')):
-        raise BackupError('Diese Datei kann nicht als zusätzliche WordPress-Datei entfernt werden.')
     limit = wordpress_core.REPAIR_FILE_LIMIT
+    failed = []
+    completed = 0
+
     with backup_locks(payload), contextlib.ExitStack() as context:
         target, report = load_saved_security_report(payload, identifier, 'core')
-        allowed = (kind, 'optionalMissing') if kind == 'missing' and path in wordpress_core.OPTIONAL_ROOT_FILES else (kind,)
-        if not any(item['path'] == path and item['kind'] in allowed for item in report['issues']):
-            raise BackupError('Die Datei gehört nicht zu diesem Prüfbericht.')
+        eligible = {item['path'] for item in report['issues']
+                    if item['kind'] == kind or (kind == 'missing' and item['kind'] == 'optionalMissing'
+                                               and item['path'] in wordpress_core.OPTIONAL_ROOT_FILES)}
+        for path in paths:
+            if path == 'wp-config.php' or path == 'wp-content' or path.startswith('wp-content/') or kind not in ('missing', 'modified', 'additional'):
+                raise BackupError('Diese Datei ist für die WordPress-Reparatur nicht vorgesehen.')
+            if kind == 'additional' and (not path.startswith(wordpress_core.CORE_DIRECTORIES)
+                    or path.rsplit('/', 1)[-1].casefold() in ('.htaccess', '.user.ini', 'web.config', 'wp-config.php', 'php.ini')):
+                raise BackupError('Diese Datei kann nicht als zusätzliche WordPress-Datei entfernt werden.')
+            if path not in eligible:
+                raise BackupError('Die Datei gehört nicht zu diesem Prüfbericht.')
+
         root, legacy = profile_storage(payload)
         snapshot_source(payload, root, legacy, identifier)
         version, locale = report.get('version'), report.get('locale')
@@ -5725,11 +5753,11 @@ def repair_wordpress_core(payload):
             raise BackupError('Der Prüfbericht enthält keine WordPress-Version.')
         progress('Offizielle WordPress-Prüfsummen laden')
         checksums = wordpress_core.release_checksums(version, locale)
-        checksum = (checksums or {}).get(path)
-        if not checksums or (kind == 'additional' and checksum is not None) or (kind != 'additional' and checksum is None):
+        if not checksums or any((path in checksums) == (kind == 'additional') for path in paths):
             raise BackupError('Der Pfad passt nicht zu den offiziellen WordPress-Prüfsummen.')
         folder = quarantine_folder(payload)
-        scratch = Path(context.enter_context(tempfile.TemporaryDirectory(prefix='.core-repair-', dir=folder)))
+        workspace = Path(context.enter_context(tempfile.TemporaryDirectory(prefix='.core-repair-', dir=folder)))
+        releases = workspace if batch else None
         tree = open_core_repair_tree(payload, context, kind)
 
         def verify_release(workspace):
@@ -5737,61 +5765,85 @@ def repair_wordpress_core(payload):
             if live_version is None or wordpress_core.read_release(live_version) != (version, locale):
                 raise BackupError('WordPress-Version oder Sprache auf dem Server weicht vom geprüften Sicherungsstand ab.')
 
-        progress('WordPress-Version und Datei auf dem Server prüfen')
-        verify_release(scratch / 'version-before')
-        live = read_core_repair_file(tree, path, scratch / 'before', limit=limit)
-        matches = live is not None and checksum is not None and wordpress_core.file_checksum(live) == checksum
-        if not matches:
-            expected_digest = None
-            if kind == 'missing':
-                if live is not None:
-                    raise BackupError('Die Datei ist auf dem Server inzwischen vorhanden und weicht vom Original ab.')
-            else:
-                if kind == 'modified' and live is None:
-                    raise BackupError('Die veränderte Datei ist auf dem Server nicht mehr verfügbar.')
-                original_dir = scratch / 'snapshot'
-                original_dir.mkdir()
-                restored = restore_or_list({**payload, 'action': 'restoreEntry', 'directory': path,
-                                            'restoreDestination': str(original_dir)})
-                original = Path(restored['folder'])
-                if original.is_symlink() or not original.is_file() or original.stat().st_size > limit:
-                    raise BackupError('Die Belegdatei konnte aus dem Sicherungsstand nicht bestätigt werden.')
-                expected_digest = file_digest(original).hex()
-                if live is not None:
-                    if file_digest(live).hex() != expected_digest:
-                        raise BackupError('Die Datei auf dem Server hat sich seit der Sicherung geändert.')
-                    store_quarantine_copy(folder, scratch, live, identifier, path, 'core', kind)
-
-            if kind == 'additional':
-                verify_release(scratch / 'version-write')
-                progress('Zusätzliche WordPress-Datei auf dem Server entfernen')
-                reply = tree.remove_compared_core_file(path, expected_digest)
-                if reply not in ({'status': 'removed'}, {'status': 'absent'}):
-                    raise BackupError('Das geprüfte Entfernen der Serverdatei konnte nicht bestätigt werden.')
-            else:
-                progress('WordPress-Originaldatei herunterladen und prüfen')
-                reference = wordpress_core.reference_file(version, locale, path, checksum, scratch)
-                verify_release(scratch / 'version-write')
-                progress('Geprüfte WordPress-Datei auf dem Server speichern')
+        def repair(path, scratch):
+            checksum = checksums.get(path)
+            live = read_core_repair_file(tree, path, scratch / 'before', limit=limit)
+            matches = live is not None and checksum is not None and wordpress_core.file_checksum(live) == checksum
+            if not matches:
+                expected_digest = None
                 if kind == 'missing':
-                    add_compared_core_file(tree, path, reference)
-                elif not tree.replace_edit(path, reference, expected_digest, file_digest(reference).hex()):
-                    raise BackupError('Die Datei auf dem Server hat sich seit der Prüfung geändert.')
-                if isinstance(tree, DirectUploadTree):
-                    tree.inventory = None
-                verified = read_core_repair_file(tree, path, scratch / 'after', limit=limit)
-                if verified is None or wordpress_core.file_checksum(verified) != checksum:
-                    raise BackupError('Die WordPress-Datei stimmt nach der Reparatur nicht mit dem Original überein.')
+                    if live is not None:
+                        raise BackupError('Die Datei ist auf dem Server inzwischen vorhanden und weicht vom Original ab.')
+                else:
+                    if kind == 'modified' and live is None:
+                        raise BackupError('Die veränderte Datei ist auf dem Server nicht mehr verfügbar.')
+                    original_dir = scratch / 'snapshot'
+                    original_dir.mkdir()
+                    restored = restore_or_list({**payload, 'action': 'restoreEntry', 'directory': path,
+                                                'restoreDestination': str(original_dir)})
+                    original = Path(restored['folder'])
+                    if original.is_symlink() or not original.is_file() or original.stat().st_size > limit:
+                        raise BackupError('Die Belegdatei konnte aus dem Sicherungsstand nicht bestätigt werden.')
+                    expected_digest = file_digest(original).hex()
+                    if live is not None:
+                        if file_digest(live).hex() != expected_digest:
+                            raise BackupError('Die Datei auf dem Server hat sich seit der Sicherung geändert.')
+                        store_quarantine_copy(folder, scratch, live, identifier, path, 'core', kind)
+
+                if kind == 'additional':
+                    verify_release(scratch / 'version-write')
+                    progress('Zusätzliche WordPress-Datei auf dem Server entfernen')
+                    reply = tree.remove_compared_core_file(path, expected_digest)
+                    if reply not in ({'status': 'removed'}, {'status': 'absent'}):
+                        raise BackupError('Das geprüfte Entfernen der Serverdatei konnte nicht bestätigt werden.')
+                else:
+                    progress('WordPress-Originaldatei herunterladen und prüfen')
+                    reference = wordpress_core.reference_file(version, locale, path, checksum, scratch, releases)
+                    verify_release(scratch / 'version-write')
+                    progress('Geprüfte WordPress-Datei auf dem Server speichern')
+                    if kind == 'missing':
+                        add_compared_core_file(tree, path, reference)
+                    elif not tree.replace_edit(path, reference, expected_digest, file_digest(reference).hex()):
+                        raise BackupError('Die Datei auf dem Server hat sich seit der Prüfung geändert.')
+                    if isinstance(tree, DirectUploadTree):
+                        tree.inventory = None
+                    verified = read_core_repair_file(tree, path, scratch / 'after', limit=limit)
+                    if verified is None or wordpress_core.file_checksum(verified) != checksum:
+                        raise BackupError('Die WordPress-Datei stimmt nach der Reparatur nicht mit dem Original überein.')
+
+        progress('WordPress-Version und Datei auf dem Server prüfen')
+        verify_release(workspace / 'version-before')
         address = [profile['transport']]
         if profile['transport'] == 'https':
             address += [profile.get('directConnectorURL') or '', profile.get('directConnectorIdentity') or '']
         else:
             address += [profile['host'], profile['user'], profile.get('sshAlias') or '', str(profile.get('port') or 22), profile['root']]
-        receipt = {'path': path, 'kind': kind, 'address': address, 'date': datetime.now(timezone.utc).isoformat()}
-        previous = report.get('liveRepairs') or []
-        report['liveRepairs'] = [item for item in previous if (item['path'], item['kind'], item['address']) != (path, kind, address)] + [receipt]
-        malware_scan.write_json(target, report)
-    return {'message': 'WordPress-Datei auf dem Server geprüft.', 'wordpressCoreReport': report, **list_security_quarantine(payload)}
+
+        for index, path in enumerate(paths):
+            if batch:
+                progress('Fehlende WordPress-Dateien ergänzen', index, len(paths), unit='files')
+            with tempfile.TemporaryDirectory(prefix='file-', dir=workspace) as directory:
+                try:
+                    repair(path, Path(directory))
+                except (BackupError, OSError, ValueError, RuntimeError, http.client.HTTPException) as error:
+                    if not batch:
+                        raise
+                    failed.append(f'{path}: {error}')
+                    continue
+            receipt = {'path': path, 'kind': kind, 'address': address, 'date': datetime.now(timezone.utc).isoformat()}
+            previous = report.get('liveRepairs') or []
+            report['liveRepairs'] = [item for item in previous
+                                     if (item['path'], item['kind'], item['address']) != (path, kind, address)] + [receipt]
+            malware_scan.write_json(target, report)
+            completed += 1
+        if batch:
+            progress('Fehlende WordPress-Dateien ergänzen', len(paths), len(paths), unit='files')
+    message = 'WordPress-Datei auf dem Server geprüft.'
+    if batch:
+        message = f'WordPress-Dateien auf dem Server geprüft: {completed}/{len(paths)}.'
+        if failed:
+            message += '\n' + '\n'.join(failed)
+    return {'message': message, 'wordpressRepairErrors': failed, 'wordpressCoreReport': report, **list_security_quarantine(payload)}
 
 
 def perform_operation(payload, *, case_sensitive=False):
@@ -5982,7 +6034,8 @@ def perform_operation(payload, *, case_sensitive=False):
             database_identity = None
         metadata = {'profile':profile['name'], 'date':datetime.now(timezone.utc).isoformat(),
                     'fileBytes':total, 'filesIncluded':include_files, 'databaseIncluded':include_database, 'excludes':patterns,
-                    'excludedFolders':sorted(folder_exclusions(profile)), 'encrypted':encrypted}
+                    'excludedFolders':sorted(folder_exclusions(profile)), 'excludedFiles':sorted(file_exclusions(profile)),
+                    'encrypted':encrypted}
         if include_database:
             metadata.update(databaseDate=database_date, databaseIdentity=database_identity)
         if direct_tag:
