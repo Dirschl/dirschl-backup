@@ -1,5 +1,13 @@
 # DIRSCHL Backup release notes
 
+## 1.0.3
+
+- Pair your Mac with the WordPress Connector to back up the database over HTTPS even when Wordfence blocks WordPress Application Passwords. Application Passwords remain available as a per-profile option.
+- WordPress Connector 0.1.9 adds localized pairing instructions and status messages. Re-entering an already paired public key confirms the existing pairing.
+- Scheduled backups can run concurrently for different profiles with separate backup archives. Overdue profiles and the relevant backup buttons are highlighted.
+- **Back Up All** starts profiles whose credentials are available and groups profiles waiting for Keychain access under **Authorize Credentials**. Official builds use the Developer ID Keychain namespace to preserve access across updates.
+- The connection check reports the WordPress database result separately when the direct HTTPS file connection fails.
+
 ## 1.0.2
 
 - ClamAV reports link directly to files that could not be fully scanned. Exclude individual files or the full list from future backups, or stop flagging those scan gaps. Malware findings still appear.

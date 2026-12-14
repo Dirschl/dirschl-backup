@@ -29,7 +29,8 @@
   "database": {
     "introduction": "A complete WordPress backup includes website files and a separate SQL database export.",
     "steps": [
-      "For **WordPress over HTTPS**, install the DIRSCHL Backup Connector WordPress plugin. Create a WordPress user with the DIRSCHL Backup role and an application password. Enter the site URL, username, and password in the app, then save the password.",
+      "For **WordPress over HTTPS**, install the DIRSCHL Backup Connector and create a WordPress account with the DIRSCHL Backup role. Enter the final HTTPS address under **Profile → Database**. If you choose **Application Password**, create one for the backup account and save it with the username in the app.",
+      "Choose **Connector key** if Wordfence blocks Application Passwords. Click **Copy public key**. In WordPress, open **Settings → DIRSCHL Backup**, select the backup account, paste the key and click **Pair Mac**. You can review or revoke paired Macs there. Then check the connection in the app.",
       "**WordPress automatically via SSH** reads the site’s database configuration. It requires SSH and WP-CLI. You can also configure a custom database connection or select an existing SQL file. Choose **Files only** if you don’t need an SQL export.",
       "SQL export over SSH also works with HTTPS Stream, SFTP, or FTPS for files. Under **Database SSH access**, enter the host, user, and absolute website path, or reuse an existing SSH connection. The server needs PHP 8 with mysqli and mariadb-dump."
     ],
@@ -47,7 +48,7 @@
     "introduction": "Check the connection before your first full backup to catch an incorrect path or password early.",
     "steps": [
       "Click **Check Connection** at the bottom of the profile. The app tests file access and any configured database export separately.",
-      "If a check fails, verify the host, user, protocol, and website path. For HTTPS, check the final URL and connector installation. For database errors, verify the WordPress role and application password."
+      "If the WordPress database check fails, verify the final HTTPS address and backup account. For Connector key authentication, check **Settings → DIRSCHL Backup** in WordPress to see whether this Mac is paired."
     ],
     "note": "The displayed file size is an estimate before compression. Use it to plan free space at your destination."
   },

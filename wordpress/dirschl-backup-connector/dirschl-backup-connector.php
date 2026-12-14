@@ -1,12 +1,14 @@
 <?php
 /**
  * Plugin Name: DIRSCHL Backup Connector
- * Description: Überträgt Datenbankexporte, Dateilisten und Dateipakete authentifiziert über HTTPS an DIRSCHL Backup.
- * Version: 0.1.6
+ * Description: Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup.
+ * Version: 0.1.9
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: DIRSCHL.com GmbH
  * License: GPL-3.0-only
+ * Text Domain: dirschl-backup-connector
+ * Domain Path: /languages
  */
 
 namespace DirschlBackup;
@@ -17,10 +19,11 @@ require_once __DIR__ . '/export.php';
 require_once __DIR__ . '/response-stream.php';
 require_once __DIR__ . '/inventory.php';
 require_once __DIR__ . '/file-transfer.php';
+require_once __DIR__ . '/devices.php';
 
 final class Connector {
     private const API = 'dirschl-backup/v1';
-    private const ROLE = 'dirschl_backup_reader';
+    public const ROLE = 'dirschl_backup_reader';
     private const CAPABILITY = 'dirschl_backup_export';
     private const SQL_PACKET_BYTES = 65536;
 
@@ -54,15 +57,22 @@ final class Connector {
         FileTransfer::register();
     }
 
-    public static function permission() {
+    public static function backupAccount($user): bool {
+        return $user instanceof \WP_User && in_array(self::ROLE, $user->roles, true) && user_can($user, self::CAPABILITY);
+    }
+
+    public static function permission(\WP_REST_Request $request) {
         if (!is_ssl()) {
             return new \WP_Error('dirschl_backup_requires_https', 'Der Backup Connector benötigt HTTPS.', ['status' => 403]);
+        }
+        if ($request->get_header('x-dirschl-db-key') !== null) {
+            return Devices::permission($request);
         }
         $user = wp_get_current_user();
         if (!self::$authenticatedUser || self::$authenticatedUser !== (int) $user->ID) {
             return new \WP_Error('dirschl_backup_application_password', 'Ein WordPress-Anwendungskennwort ist erforderlich.', ['status' => 401]);
         }
-        if (!in_array(self::ROLE, $user->roles, true) || !current_user_can(self::CAPABILITY)) {
+        if (!self::backupAccount($user)) {
             return new \WP_Error('dirschl_backup_forbidden', 'Der Benutzer benötigt die Rolle DIRSCHL Backup.', ['status' => 403]);
         }
         return true;
@@ -216,6 +226,9 @@ final class Connector {
 }
 
 register_activation_hook(__FILE__, [Connector::class, 'activate']);
+add_action('init', static function (): void {
+    load_plugin_textdomain('dirschl-backup-connector', false, dirname(plugin_basename(__FILE__)) . '/languages');
+});
 add_action('application_password_did_authenticate', [Connector::class, 'recordApplicationPassword']);
 add_action('rest_api_init', [Connector::class, 'registerRoutes']);
 add_filter('rest_pre_serve_request', [Connector::class, 'serve'], 10, 3);

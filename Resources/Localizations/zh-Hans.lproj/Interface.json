@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "macOS 钥匙串中没有 HTTPS Stream 文件访问密钥。",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "WordPress 拒绝了连接器密钥。请检查设备配对、系统时间和插件版本。",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "无法签署 WordPress 连接器请求。",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "无法使用 WordPress 连接器密钥签署请求。",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "WordPress 连接器密钥仅用于导出数据库。",
+  "{0} WordPress-Tabellen ({1})": "{0} 个 WordPress 表（{1}）",
+  "Lesesperre beim Export": "导出时使用读锁",
+  "InnoDB, Export per Transaktion": "通过事务导出 InnoDB",
+  "Anmeldung": "身份验证",
+  "Connector-Schlüssel": "连接器密钥",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "请先将这台 Mac 与 WordPress 连接器配对。",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "请输入 WordPress 站点的规范 HTTPS 地址。",
+  "Diesen Mac koppeln": "配对这台 Mac",
+  "Öffentlichen Schlüssel kopieren": "复制公钥",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "在 WordPress 的设置 → DIRSCHL Backup 中添加公钥，然后测试连接。",
   "Suchfeld ab dieser Eintragszahl": "达到此条目数时显示搜索框",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "适用于配置概览以及紧凑视图中的配置和密钥列表。",
   "Profile suchen": "搜索配置",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "重新报告缺失文件",
   "Fehlende Dateien auf den Server hochladen?": "将缺失文件上传到服务器？",
   "Fehlende WordPress-Dateien ergänzen": "正在补齐缺失的 WordPress 文件",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "批量操作要求每一项都有文件路径。"
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "批量操作要求每一项都有文件路径。",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "钥匙串访问失败（{0}）。请解锁登录钥匙串或允许 DIRSCHL Backup 访问钥匙串，然后重试。",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "计划备份正在等待钥匙串访问权限。请解锁钥匙串，或手动启动备份以授权访问。",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "立即备份所有已启用自动备份的配置，包括备份已是最新的配置。",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "备份正在等待钥匙串授权。",
+  "Zugangsdaten freigeben · {0}": "授权访问凭据 · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "在 macOS 钥匙串中授权后，开始备份待处理的配置。"
 }

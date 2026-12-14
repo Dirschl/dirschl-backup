@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "HTTPS Stream फ़ाइल पहुँच कुंजी macOS कीचेन में नहीं मिली।",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "WordPress ने कनेक्टर कुंजी अस्वीकार की। पेयरिंग, सिस्टम समय और प्लगइन संस्करण जाँचें।",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "WordPress कनेक्टर अनुरोध पर हस्ताक्षर नहीं हो सके।",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "अनुरोध पर हस्ताक्षर के लिए WordPress कनेक्टर कुंजी का उपयोग नहीं हो सका।",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "WordPress कनेक्टर कुंजी केवल डेटाबेस निर्यात के लिए मान्य है।",
+  "{0} WordPress-Tabellen ({1})": "{0} WordPress तालिकाएँ ({1})",
+  "Lesesperre beim Export": "निर्यात के दौरान रीड लॉक",
+  "InnoDB, Export per Transaktion": "ट्रांज़ैक्शन के ज़रिए InnoDB निर्यात",
+  "Anmeldung": "प्रमाणीकरण",
+  "Connector-Schlüssel": "कनेक्टर कुंजी",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "पहले इस Mac को WordPress कनेक्टर से जोड़ें।",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "WordPress साइट का प्रामाणिक HTTPS पता दर्ज करें।",
+  "Diesen Mac koppeln": "इस Mac को जोड़ें",
+  "Öffentlichen Schlüssel kopieren": "सार्वजनिक कुंजी कॉपी करें",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "WordPress में सेटिंग्स → DIRSCHL Backup में सार्वजनिक कुंजी जोड़ें। फिर कनेक्शन जाँचें।",
   "Suchfeld ab dieser Eintragszahl": "इतनी प्रविष्टियों से खोज फ़ील्ड दिखाएँ",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "यह प्रोफ़ाइल अवलोकन और कॉम्पैक्ट दृश्य में प्रोफ़ाइल और कुंजियों पर लागू होता है।",
   "Profile suchen": "प्रोफ़ाइल खोजें",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "अनुपलब्ध फ़ाइलों की रिपोर्ट फिर से करें",
   "Fehlende Dateien auf den Server hochladen?": "अनुपलब्ध फ़ाइलें सर्वर पर अपलोड करें?",
   "Fehlende WordPress-Dateien ergänzen": "अनुपलब्ध WordPress फ़ाइलें जोड़ी जा रही हैं",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "सामूहिक कार्रवाइयों के लिए हर प्रविष्टि का फ़ाइल पथ ज़रूरी है।"
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "सामूहिक कार्रवाइयों के लिए हर प्रविष्टि का फ़ाइल पथ ज़रूरी है।",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "कीचेन तक पहुँच विफल रही ({0})। लॉगिन कीचेन अनलॉक करें या DIRSCHL Backup को पहुँच की अनुमति दें, फिर दोबारा कोशिश करें।",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "निर्धारित बैकअप कीचेन तक पहुँच की प्रतीक्षा कर रहा है। कीचेन अनलॉक करें या पहुँच की अनुमति देने के लिए बैकअप मैन्युअल रूप से शुरू करें।",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "स्वचालित बैकअप के लिए सक्षम सभी प्रोफ़ाइलों का अभी बैकअप लें, भले ही उनका बैकअप अद्यतन हो।",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "बैकअप कीचेन की अनुमति की प्रतीक्षा कर रहा है।",
+  "Zugangsdaten freigeben · {0}": "क्रेडेंशियल की अनुमति दें · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "macOS कीचेन में अनुमति मिलने के बाद लंबित प्रोफ़ाइलों का बैकअप शुरू करता है।"
 }

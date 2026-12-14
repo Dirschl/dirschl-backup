@@ -808,31 +808,68 @@ def wordpress_site(profile):
     return site, port
 
 
+def wordpress_device_headers(credential, site, port, route, body):
+    key_id, _, key = credential.partition('.')
+    if not re.fullmatch(r'[a-f0-9]{64}', key_id) or not re.fullmatch(r'[A-Za-z0-9+/]{120,280}={0,2}', key):
+        raise BackupError('Diesen Mac zuerst mit dem WordPress-Connector koppeln.')
+    timestamp = str(int(time.time()))
+    nonce = secrets.token_hex(24)
+    audience = site.hostname.encode('idna').decode('ascii') + ':' + str(port) + site.path.rstrip('/')
+    message = '\n'.join(('DIRSCHL Backup DB v1', key_id, audience, 'POST', route, timestamp, nonce, hashlib.sha256(body).hexdigest()))
+    # Pass the private key through a pipe, never through argv or a temporary file.
+    read_fd, write_fd = os.pipe()
+    try:
+        with os.fdopen(write_fd, 'wb') as key_input:
+            pem = '\n'.join(key[i:i + 64] for i in range(0, len(key), 64))
+            key_input.write(f'-----BEGIN PRIVATE KEY-----\n{pem}\n-----END PRIVATE KEY-----\n'.encode('ascii'))
+        signed = subprocess.run(['/usr/bin/openssl', 'dgst', '-sha256', '-sign', f'/dev/fd/{read_fd}'],
+                                input=message.encode('ascii'), capture_output=True, pass_fds=(read_fd,), timeout=5)
+        if signed.returncode != 0 or not signed.stdout:
+            raise BackupError('Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.')
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise BackupError('Die Anfrage an den WordPress-Connector konnte nicht signiert werden.') from error
+    finally:
+        os.close(read_fd)
+    return {
+        'X-Dirschl-DB-Key': key_id,
+        'X-Dirschl-DB-Time': timestamp,
+        'X-Dirschl-DB-Nonce': nonce,
+        'X-Dirschl-DB-Signature': base64.b64encode(signed.stdout).decode('ascii'),
+    }
+
+
 @contextlib.contextmanager
 def wordpress_response(profile, password, route, *, body=b'{}', timeout=120, connection=None, compressed=False):
     site, port = wordpress_site(profile)
-    user = (profile.get('wordpressUser') or '').strip()
-    password = ''.join(password.split())
-    if not user or ':' in user or not password:
-        raise BackupError('WordPress-Benutzer und Anwendungskennwort werden benötigt.')
+    use_device = profile.get('wordpressAuthentication') == 'connectorKey'
     root = site.path.rstrip('/')
     route = '/dirschl-backup/v1' + route
-    authorization = base64.b64encode(f'{user}:{password}'.encode()).decode('ascii')
+    if use_device and route not in ('/dirschl-backup/v1/database/probe', '/dirschl-backup/v1/database/export', '/dirschl-backup/v1/database/stream'):
+        raise BackupError('Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.')
     with contextlib.ExitStack() as cleanup:
         if connection is None:
             connection = cleanup.enter_context(contextlib.closing(http.client.HTTPSConnection(site.hostname, port, timeout=timeout)))
         headers = {
-            'Authorization': 'Basic ' + authorization,
             'Content-Type': 'application/json',
             'Accept-Encoding': 'gzip' if compressed else 'identity',
             'Cache-Control': 'no-store',
         }
+        if use_device:
+            headers.update(wordpress_device_headers(password, site, port, route, body))
+        else:
+            user = (profile.get('wordpressUser') or '').strip()
+            password = ''.join(password.split())
+            if not user or ':' in user or not password:
+                raise BackupError('WordPress-Benutzer und Anwendungskennwort werden benötigt.')
+            headers['Authorization'] = 'Basic ' + base64.b64encode(f'{user}:{password}'.encode()).decode('ascii')
         try:
             connection.request('POST', root + '/wp-json' + route, body=body, headers=headers)
             response = connection.getresponse()
             if response.status in (404, 405):
                 response.close()
                 connection.close()
+                if use_device:
+                    headers.update(wordpress_device_headers(password, site, port, route, body))
                 connection.request('POST', root + '/index.php?rest_route=' + route, body=body, headers=headers)
                 response = connection.getresponse()
             with response:
@@ -1097,7 +1134,7 @@ def direct_key(payload):
         raise BackupError('Bitte zuerst die Connector-Installation im Profil prüfen.')
     key = payload.get('directConnectorKey') or ''
     if not re.fullmatch(r'[a-f0-9]{64}', key):
-        raise BackupError('Der Connector-Schlüssel fehlt im macOS-Schlüsselbund.')
+        raise BackupError('Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.')
     return key
 
 
@@ -4352,12 +4389,14 @@ def wordpress_database_error(response):
     return None
 
 
-def check_wordpress_database(response, phase, error=None):
+def check_wordpress_database(response, phase, error=None, *, use_device=False):
     if response.status == 200:
         return
     if response.status == 404:
         raise BackupError('Der DIRSCHL Backup Connector ist an dieser WordPress-Adresse nicht aktiv.')
     if response.status in (401, 403):
+        if use_device:
+            raise BackupError('WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.')
         raise BackupError('WordPress lehnt den Zugriff ab. Benutzer, Anwendungskennwort und Rolle DIRSCHL Backup prüfen.')
     if error is None:
         error = wordpress_database_error(response)
@@ -4407,6 +4446,7 @@ def wordpress_sql_packets(response, target):
 
 
 def wordpress_database(profile, password, *, probe, target):
+    use_device = profile.get('wordpressAuthentication') == 'connectorKey'
     try:
         if not probe:
             progress('WordPress-Datenbankexport vorbereiten')
@@ -4414,15 +4454,15 @@ def wordpress_database(profile, password, *, probe, target):
                 if response.status == 409:
                     error = wordpress_database_error(response) or {}
                     if error.get('code') != 'dirschl_backup_stream_requires_innodb':
-                        check_wordpress_database(response, 'WordPress-SQL-Stream', error)
+                        check_wordpress_database(response, 'WordPress-SQL-Stream', error, use_device=use_device)
                 elif response.status not in (404, 405):
-                    check_wordpress_database(response, 'WordPress-SQL-Stream')
+                    check_wordpress_database(response, 'WordPress-SQL-Stream', use_device=use_device)
                     return wordpress_sql_packets(response, target)
             progress('WordPress-Datenbankexport im Kompatibilitätsmodus vorbereiten')
         route = '/database/' + ('probe' if probe else 'export')
         with wordpress_response(profile, password, route, timeout=15 if probe else 120) as response:
             phase = 'WordPress-Datenbankprüfung' if probe else 'WordPress-SQL-Export im Kompatibilitätsmodus'
-            check_wordpress_database(response, phase)
+            check_wordpress_database(response, phase, use_device=use_device)
             if probe:
                 details = json.loads(response.read(4096))
                 if not isinstance(details, dict) or details.get('protocol') != 1 or type(details.get('tables')) is not int or details['tables'] < 1:
@@ -4784,6 +4824,8 @@ def backup_database(profile, payload, workspace):
     writing = workspace/'database-ready.tmp'
     address = {key:profile.get(key) for key in ('databaseMode','dbHost','dbPort','dbName','dbUser',
                'wordpressURL','wordpressUser','manualDump','transport','host','port','user','sshAlias','root')}
+    if profile['databaseMode'] == 'wordpressHTTPS' and profile.get('wordpressAuthentication') == 'connectorKey':
+        address['wordpressAuthentication'] = 'connectorKey'
     if profile['databaseMode'] in ('wordpress', 'matomo', 'secureTransfer', 'explicitSSH') and profile.get('databaseSSHAccess') is not None:
         access = database_ssh_access(profile)
         address = {key:access.get(key) for key in ('host','port','user','sshAlias','root')}
@@ -5922,7 +5964,7 @@ def perform_operation(payload, *, case_sensitive=False):
     transport = profile['transport']
     if transport not in ('local','ssh','sftp','ftps','https'):
         raise BackupError('Unbekannter Dateizugang.')
-    connector_key = direct_key(payload) if include_files and uses_direct_connector(profile) else ''
+    connector_key = direct_key(payload) if not dry_run and include_files and uses_direct_connector(profile) else ''
     direct_tag = None
     if connector_key:
         endpoint_hash = hashlib.sha256(json.dumps(direct_endpoint(profile)).encode()).hexdigest()
@@ -5952,9 +5994,12 @@ def perform_operation(payload, *, case_sensitive=False):
         if include_files:
             site.mkdir(exist_ok=True)
         if dry_run:
-            if connector_key:
+            if uses_direct_connector(profile):
                 progress('Direkten Connector über HTTPS prüfen')
-                files = direct_probe(profile,connector_key)
+                try:
+                    files = direct_probe(profile,direct_key(payload))
+                except (BackupError, subprocess.TimeoutExpired) as error:
+                    files = {'message': f'Dateizugang konnte nicht geprüft werden. {error}'}
             elif transport == 'ftps':
                 files = probe_ftps(profile, payload.get('ftpPassword',''))
             elif transport == 'sftp':
@@ -6018,8 +6063,9 @@ def perform_operation(payload, *, case_sensitive=False):
             elif transport == 'sftp':
                 total = backup_website_over_sftp(profile,site,patterns,False,password=payload.get('sftpPassword') or '')
             elif transport == 'ftps':
+                wp_password = '' if profile.get('wordpressAuthentication') == 'connectorKey' else payload.get('databasePassword', '')
                 total = ftps_website(profile,payload.get('ftpPassword',''),site,patterns,
-                                     wordpress_password=payload.get('databasePassword',''))
+                                     wordpress_password=wp_password)
             else:
                 total = rsync_website(profile,site,patterns,False)
         if include_database:

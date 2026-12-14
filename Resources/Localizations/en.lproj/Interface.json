@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "The HTTPS Stream file access key is missing from the macOS Keychain.",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "WordPress rejected the connector key. Check pairing, the system clock, and the plugin version.",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "Could not sign the WordPress connector request.",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "Could not use the WordPress connector key to sign the request.",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "The WordPress connector key is valid only for database exports.",
+  "{0} WordPress-Tabellen ({1})": "{0} WordPress tables ({1})",
+  "Lesesperre beim Export": "Read lock during export",
+  "InnoDB, Export per Transaktion": "InnoDB transactional export",
+  "Anmeldung": "Authentication",
+  "Connector-Schlüssel": "Connector key",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "Pair this Mac with the WordPress connector first.",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "Enter the canonical HTTPS address of the WordPress site.",
+  "Diesen Mac koppeln": "Pair this Mac",
+  "Öffentlichen Schlüssel kopieren": "Copy public key",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "Add the public key in WordPress under Settings → DIRSCHL Backup. Then test the connection.",
   "Suchfeld ab dieser Eintragszahl": "Show search field from this number of entries",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "Applies to the profile overview and to profiles and keys in compact view.",
   "Profile suchen": "Search profiles",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "Report missing files again",
   "Fehlende Dateien auf den Server hochladen?": "Upload missing files to the server?",
   "Fehlende WordPress-Dateien ergänzen": "Adding missing WordPress files",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "Bulk actions require a file path for every entry."
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "Bulk actions require a file path for every entry.",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "Keychain access failed ({0}). Unlock the login keychain or allow DIRSCHL Backup to access it, then try again.",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "Scheduled backup is waiting for Keychain access. Unlock the keychain or start the backup manually to grant access.",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "Back up every profile enabled for automatic backups now, even if its backup is current.",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "Backup is waiting for Keychain authorization.",
+  "Zugangsdaten freigeben · {0}": "Authorize credentials · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "Starts the pending profiles after authorization in macOS Keychain."
 }

@@ -29,7 +29,8 @@
   "database": {
     "introduction": "完整的 WordPress 备份包括网站文件和单独的 SQL 数据库导出。",
     "steps": [
-      "选择**通过 HTTPS 备份 WordPress**时，先安装 WordPress 插件 DIRSCHL Backup Connector。为拥有 DIRSCHL Backup 角色的 WordPress 用户创建应用程序密码。在 Mac 应用中输入网址、用户名和密码并保存。",
+      "要通过 **HTTPS 备份 WordPress**，请安装 DIRSCHL Backup Connector，然后创建一个具有 DIRSCHL Backup 角色的 WordPress 账户。在**配置文件 → 数据库**中输入网站的最终 HTTPS 地址。如果选择**应用程序密码**，请为备份账户创建密码，并将用户名和密码保存在 App 中。",
+      "如果 Wordfence 阻止应用程序密码，请选择**连接器密钥**并点击**复制公钥**。在 WordPress 中打开**设置 → DIRSCHL Backup**，选择备份账户、粘贴公钥并点击**配对 Mac**。你可以在此查看已配对的 Mac 或撤销访问权限。完成后在 App 中测试连接。",
       "**通过 SSH 自动备份 WordPress**会读取网站的数据库配置，需要 SSH 和 WP-CLI。也可使用自定义数据库连接或现有 SQL 文件。如果只需要网站文件，选择**仅文件**。",
       "即使文件使用 HTTPS Stream、SFTP 或 FTPS，也可以通过 SSH 导出 SQL。在**数据库的 SSH 访问**中输入主机、用户和网站的绝对路径，或复用现有的 SSH 连接。服务器需要 PHP 8、mysqli 和 mariadb-dump。"
     ],
@@ -47,7 +48,7 @@
     "introduction": "第一次完整备份前，请先检查连接，及早发现路径或密码问题。",
     "steps": [
       "点击配置底部的**检查连接**。应用会分别测试文件访问和已设置的数据库导出方式。",
-      "发生错误时，请检查主机、用户、协议和网站路径。HTTPS 连接还需检查最终网址和连接器安装。数据库报错时，请检查 WordPress 用户角色和应用程序密码。"
+      "如果 WordPress 数据库检查失败，请核对最终 HTTPS 地址和备份账户。使用连接器密钥时，请在 WordPress 的**设置 → DIRSCHL Backup**中检查这台 Mac 是否已配对。"
     ],
     "note": "显示的文件大小是压缩前的估算值，可用来预留足够空间。"
   },

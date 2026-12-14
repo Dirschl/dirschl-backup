@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "La clé d’accès aux fichiers HTTPS Stream est absente du trousseau macOS.",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "WordPress a refusé la clé du connecteur. Vérifiez l’association, l’heure système et la version de l’extension.",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "Impossible de signer la requête du connecteur WordPress.",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "Impossible d’utiliser la clé du connecteur WordPress pour signer la requête.",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "La clé du connecteur WordPress sert uniquement aux exports de base de données.",
+  "{0} WordPress-Tabellen ({1})": "{0} tables WordPress ({1})",
+  "Lesesperre beim Export": "Verrou de lecture pendant l’export",
+  "InnoDB, Export per Transaktion": "Export transactionnel InnoDB",
+  "Anmeldung": "Authentification",
+  "Connector-Schlüssel": "Clé du connecteur",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "Associez d’abord ce Mac au connecteur WordPress.",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "Saisissez l’adresse HTTPS canonique du site WordPress.",
+  "Diesen Mac koppeln": "Associer ce Mac",
+  "Öffentlichen Schlüssel kopieren": "Copier la clé publique",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "Ajoutez la clé publique dans WordPress, sous Réglages → DIRSCHL Backup. Testez ensuite la connexion.",
   "Suchfeld ab dieser Eintragszahl": "Afficher la recherche à partir de ce nombre d’entrées",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "S’applique à la vue d’ensemble et aux listes de profils et de clés en mode compact.",
   "Profile suchen": "Rechercher des profils",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "Signaler à nouveau les fichiers manquants",
   "Fehlende Dateien auf den Server hochladen?": "Téléverser les fichiers manquants sur le serveur ?",
   "Fehlende WordPress-Dateien ergänzen": "Ajout des fichiers WordPress manquants",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "Les actions groupées nécessitent un chemin de fichier pour chaque entrée."
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "Les actions groupées nécessitent un chemin de fichier pour chaque entrée.",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "L’accès au trousseau a échoué ({0}). Déverrouillez le trousseau de session ou autorisez DIRSCHL Backup à y accéder, puis réessayez.",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "La sauvegarde planifiée attend l’accès au trousseau. Déverrouillez-le ou lancez la sauvegarde manuellement pour autoriser l’accès.",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "Sauvegarder maintenant tous les profils pour lesquels la sauvegarde automatique est activée, même si leur sauvegarde est à jour.",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "La sauvegarde attend l’autorisation d’accès au trousseau.",
+  "Zugangsdaten freigeben · {0}": "Autoriser les accès · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "Lance les sauvegardes en attente après l’autorisation dans le trousseau macOS."
 }

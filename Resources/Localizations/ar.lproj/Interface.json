@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "مفتاح الوصول إلى الملفات عبر HTTPS Stream غير موجود في سلسلة مفاتيح macOS.",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "رفض WordPress مفتاح الموصل. تحقق من الاقتران والوقت وإصدار الإضافة.",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "تعذّر توقيع طلب موصل WordPress.",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "تعذّر استخدام مفتاح موصل WordPress لتوقيع الطلب.",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "مفتاح موصل WordPress صالح لتصدير قاعدة البيانات فقط.",
+  "{0} WordPress-Tabellen ({1})": "{0} من جداول WordPress ({1})",
+  "Lesesperre beim Export": "قفل القراءة أثناء التصدير",
+  "InnoDB, Export per Transaktion": "تصدير InnoDB باستخدام معاملة",
+  "Anmeldung": "المصادقة",
+  "Connector-Schlüssel": "مفتاح الموصل",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "اربط جهاز Mac هذا بموصل WordPress أولاً.",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "أدخل عنوان HTTPS الأساسي لموقع WordPress.",
+  "Diesen Mac koppeln": "ربط جهاز Mac هذا",
+  "Öffentlichen Schlüssel kopieren": "نسخ المفتاح العام",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "أضف المفتاح العام في WordPress ضمن الإعدادات ← DIRSCHL Backup. ثم اختبر الاتصال.",
   "Suchfeld ab dieser Eintragszahl": "إظهار حقل البحث بدءًا من هذا العدد من العناصر",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "ينطبق على نظرة عامة على الملفات الشخصية وعلى قوائم الملفات الشخصية والمفاتيح في العرض المدمج.",
   "Profile suchen": "البحث في الملفات الشخصية",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "استئناف الإبلاغ عن الملفات المفقودة",
   "Fehlende Dateien auf den Server hochladen?": "رفع الملفات المفقودة إلى الخادم؟",
   "Fehlende WordPress-Dateien ergänzen": "جارٍ إضافة ملفات ووردبريس المفقودة",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "تتطلب الإجراءات الجماعية مسار ملف لكل إدخال."
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "تتطلب الإجراءات الجماعية مسار ملف لكل إدخال.",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "تعذر الوصول إلى سلسلة المفاتيح ({0}). افتح قفل سلسلة مفاتيح تسجيل الدخول أو اسمح لـ DIRSCHL Backup بالوصول إليها ثم حاول مجددًا.",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "ينتظر النسخ الاحتياطي المجدول الوصول إلى سلسلة المفاتيح. افتح قفلها أو ابدأ النسخ الاحتياطي يدويًا للسماح بالوصول.",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "انسخ احتياطيًا الآن جميع الملفات التعريفية المفعّل لها النسخ الاحتياطي التلقائي، حتى إذا كانت نسخها الاحتياطية محدّثة.",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "ينتظر النسخ الاحتياطي إذن الوصول إلى سلسلة المفاتيح.",
+  "Zugangsdaten freigeben · {0}": "السماح بالوصول إلى بيانات الاعتماد · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "يبدأ النسخ الاحتياطي للملفات التعريفية المعلقة بعد السماح بالوصول في سلسلة مفاتيح macOS."
 }

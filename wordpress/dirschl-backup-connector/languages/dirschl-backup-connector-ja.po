@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DIRSCHL Backup Connector 0.1.9\n"
+"Report-Msgid-Bugs-To:\n"
+"PO-Revision-Date: 2026-12-14 17:30+0100\n"
+"Last-Translator: DIRSCHL.com GmbH\n"
+"Language-Team: DIRSCHL.com GmbH\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The paired Mac could not be verified."
+msgstr "ペアリング済みのMacを確認できませんでした。"
+
+msgid "Managing devices requires an administrator signed in over HTTPS."
+msgstr "デバイスの管理には、管理者としてHTTPS経由でログインする必要があります。"
+
+msgid "Could not save or remove the device."
+msgstr "デバイスを保存または削除できませんでした。"
+
+msgid "The public key is invalid. Copy it again from the Database section in the Mac app."
+msgstr "公開鍵が無効です。Macアプリのデータベース設定からもう一度コピーしてください。"
+
+msgid "Choose an account with the DIRSCHL Backup role."
+msgstr "DIRSCHL Backup権限のアカウントを選んでください。"
+
+msgid "This key is already registered for another account or website."
+msgstr "この鍵は別のアカウントまたはサイトに登録されています。"
+
+msgid "The Mac is paired. Check the connection in the Mac app."
+msgstr "Macをペアリングしました。Macアプリで接続をテストしてください。"
+
+msgid "This Mac is already paired. Check the connection in the Mac app."
+msgstr "このMacはペアリング済みです。Macアプリで接続をテストしてください。"
+
+msgid "Access for this Mac has been revoked."
+msgstr "このMacのアクセス権を取り消しました。"
+
+msgid "Pair a Mac to export your database over HTTPS without WordPress Application Passwords."
+msgstr "Macをペアリングすると、WordPressのアプリケーションパスワードを使わずにHTTPSでデータベースをエクスポートできます。"
+
+msgid "Mac pairing is available for single-site WordPress installations."
+msgstr "MacのペアリングはシングルサイトのWordPressで利用できます。"
+
+msgid "Pairing requires HTTPS and the OpenSSL PHP extension."
+msgstr "ペアリングにはHTTPSとPHPのOpenSSL拡張機能が必要です。"
+
+msgid "In Users, first create an account with the DIRSCHL Backup role."
+msgstr "まず「ユーザー」でDIRSCHL Backup権限のアカウントを作成してください。"
+
+msgid "Pair Mac"
+msgstr "Macをペアリング"
+
+msgid "Use this form for new devices. Paired Macs are listed below."
+msgstr "このフォームは新しいデバイス用です。ペアリング済みのMacは下に表示されます。"
+
+msgid "Backup account"
+msgstr "バックアップ用アカウント"
+
+msgid "Device name"
+msgstr "デバイス名"
+
+msgid "Public key"
+msgstr "公開鍵"
+
+msgid "Paired Macs"
+msgstr "ペアリング済みのMac"
+
+msgid "No Macs are paired yet."
+msgstr "ペアリング済みのMacはありません。"
+
+msgid "Account removed"
+msgstr "アカウントが削除されました"
+
+msgid "Revoke access"
+msgstr "アクセスを取り消す"
+
+msgid "Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup."
+msgstr "データベースエクスポート、ファイル一覧、ファイルのまとまりを認証付きHTTPSでDIRSCHL Backupに転送します。"

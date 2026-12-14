@@ -76,7 +76,9 @@ Bei Dateinamen, die sich nur durch Groß- und Kleinschreibung unterscheiden, ver
 2. Einen eigenen WordPress-Benutzer mit der Rolle **DIRSCHL Backup** anlegen und für ihn ein **Anwendungskennwort** erzeugen.
 3. In der Mac-App unter **Datenbank** die Option **WordPress über HTTPS** wählen. Die endgültige HTTPS-Adresse, den Benutzernamen und das Anwendungskennwort hinterlegen. Die App speichert das Kennwort im macOS-Schlüsselbund. **Verbindung prüfen** testet Datei- und Datenbankzugang getrennt.
 
-Der Connector erstellt bei jedem Lauf einen neuen Export der Tabellen mit dem WordPress-Präfix und verwendet den vorhandenen Datenbankzugang der Website. Zum Entziehen des Zugriffs lässt sich das Anwendungskennwort in WordPress widerrufen.
+**Bei gesperrten Anwendungskennwörtern** wähle unter **Datenbank → WordPress über HTTPS → Anmeldung** den **Connector-Schlüssel**. Die Wordfence-Sperre kann eingeschaltet bleiben. Kopiere den öffentlichen Schlüssel, wähle in WordPress unter **Einstellungen → DIRSCHL Backup** das Backup-Konto und klicke nach dem Einfügen auf **Mac koppeln**. Das Eingabefeld ist für neue Geräte gedacht. Bereits eingerichtete Geräte stehen unter **Gekoppelte Macs**. Prüfe danach die Verbindung in der App. Die Kopplung steht ab Connector 0.1.7 für einzelne WordPress-Installationen mit HTTPS und PHP mit OpenSSL zur Verfügung. Version 0.1.9 enthält die übersetzte Einrichtung.
+
+Der Connector verwendet den vorhandenen Datenbankzugang der Website, um Tabellen mit dem WordPress-Präfix zu exportieren. Der private Connector-Schlüssel bleibt im Schlüsselbund des Macs und wird beim Arbeitsumgebungs- oder Zugangsdatenexport nicht mitgegeben. Ein anderer Mac wird separat gekoppelt. In WordPress kannst du den Zugriff für jeden gekoppelten Mac sowie einzelne Anwendungskennwörter widerrufen.
 
 ## Direkter HTTPS-Connector für Dateisicherungen
 

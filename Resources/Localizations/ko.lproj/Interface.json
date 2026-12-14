@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "macOS 키체인에 HTTPS Stream 파일 접근 키가 없습니다.",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "WordPress에서 커넥터 키를 거부했습니다. 연결 상태, 시스템 시간 및 플러그인 버전을 확인하세요.",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "WordPress 커넥터 요청에 서명하지 못했습니다.",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "WordPress 커넥터 키를 사용하여 요청에 서명하지 못했습니다.",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "WordPress 커넥터 키는 데이터베이스 내보내기에만 사용할 수 있습니다.",
+  "{0} WordPress-Tabellen ({1})": "WordPress 테이블 {0}개 ({1})",
+  "Lesesperre beim Export": "내보내기 중 읽기 잠금",
+  "InnoDB, Export per Transaktion": "트랜잭션으로 InnoDB 내보내기",
+  "Anmeldung": "인증",
+  "Connector-Schlüssel": "커넥터 키",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "먼저 이 Mac을 WordPress 커넥터와 연결하세요.",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "WordPress 사이트의 표준 HTTPS 주소를 입력하세요.",
+  "Diesen Mac koppeln": "이 Mac 연결",
+  "Öffentlichen Schlüssel kopieren": "공개 키 복사",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "WordPress의 설정 → DIRSCHL Backup에서 공개 키를 추가한 다음 연결을 테스트하세요.",
   "Suchfeld ab dieser Eintragszahl": "항목 수가 이 값 이상일 때 검색 필드 표시",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "프로필 개요와 간단히 보기의 프로필 및 키 목록에 적용됩니다.",
   "Profile suchen": "프로필 검색",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "누락 파일 다시 표시",
   "Fehlende Dateien auf den Server hochladen?": "누락 파일을 서버에 업로드할까요?",
   "Fehlende WordPress-Dateien ergänzen": "누락된 WordPress 파일 추가 중",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "일괄 작업을 하려면 모든 항목에 파일 경로가 있어야 합니다."
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "일괄 작업을 하려면 모든 항목에 파일 경로가 있어야 합니다.",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "키체인에 접근하지 못했습니다({0}). 로그인 키체인을 잠금 해제하거나 DIRSCHL Backup에 접근을 허용한 후 다시 시도하세요.",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "예약된 백업이 키체인 접근을 기다리고 있습니다. 키체인을 잠금 해제하거나 백업을 수동으로 시작해 접근을 허용하세요.",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "자동 백업이 설정된 모든 프로필을 지금 백업합니다. 이미 최신 상태인 백업도 포함됩니다.",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "백업이 키체인 접근 권한을 기다리고 있습니다.",
+  "Zugangsdaten freigeben · {0}": "자격 증명 접근 허용 · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "macOS 키체인에서 접근을 허용하면 대기 중인 프로필의 백업을 시작합니다."
 }

@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DIRSCHL Backup Connector 0.1.9\n"
+"Report-Msgid-Bugs-To:\n"
+"PO-Revision-Date: 2026-12-14 17:30+0100\n"
+"Last-Translator: DIRSCHL.com GmbH\n"
+"Language-Team: DIRSCHL.com GmbH\n"
+"Language: ko_KR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The paired Mac could not be verified."
+msgstr "연결된 Mac을 확인할 수 없습니다."
+
+msgid "Managing devices requires an administrator signed in over HTTPS."
+msgstr "기기를 관리하려면 HTTPS를 통해 관리자로 로그인해야 합니다."
+
+msgid "Could not save or remove the device."
+msgstr "기기를 저장하거나 제거할 수 없습니다."
+
+msgid "The public key is invalid. Copy it again from the Database section in the Mac app."
+msgstr "공개 키가 유효하지 않습니다. Mac 앱의 데이터베이스 섹션에서 다시 복사하세요."
+
+msgid "Choose an account with the DIRSCHL Backup role."
+msgstr "DIRSCHL Backup 역할이 있는 계정을 선택하세요."
+
+msgid "This key is already registered for another account or website."
+msgstr "이 키는 이미 다른 계정 또는 사이트에 등록되어 있습니다."
+
+msgid "The Mac is paired. Check the connection in the Mac app."
+msgstr "Mac이 연결되었습니다. Mac 앱에서 연결을 테스트하세요."
+
+msgid "This Mac is already paired. Check the connection in the Mac app."
+msgstr "이 Mac은 이미 연결되어 있습니다. Mac 앱에서 연결을 테스트하세요."
+
+msgid "Access for this Mac has been revoked."
+msgstr "이 Mac의 접근 권한이 취소되었습니다."
+
+msgid "Pair a Mac to export your database over HTTPS without WordPress Application Passwords."
+msgstr "Mac을 연결하면 WordPress 응용 프로그램 비밀번호 없이 HTTPS로 데이터베이스를 내보낼 수 있습니다."
+
+msgid "Mac pairing is available for single-site WordPress installations."
+msgstr "Mac 연결은 단일 사이트 WordPress 설치에서 사용할 수 있습니다."
+
+msgid "Pairing requires HTTPS and the OpenSSL PHP extension."
+msgstr "연결에는 HTTPS와 OpenSSL PHP 확장 모듈이 필요합니다."
+
+msgid "In Users, first create an account with the DIRSCHL Backup role."
+msgstr "먼저 사용자 메뉴에서 DIRSCHL Backup 역할이 있는 계정을 만드세요."
+
+msgid "Pair Mac"
+msgstr "Mac 연결"
+
+msgid "Use this form for new devices. Paired Macs are listed below."
+msgstr "이 양식은 새 기기용입니다. 연결된 Mac은 아래에 표시됩니다."
+
+msgid "Backup account"
+msgstr "백업 계정"
+
+msgid "Device name"
+msgstr "기기 이름"
+
+msgid "Public key"
+msgstr "공개 키"
+
+msgid "Paired Macs"
+msgstr "연결된 Mac"
+
+msgid "No Macs are paired yet."
+msgstr "아직 연결된 Mac이 없습니다."
+
+msgid "Account removed"
+msgstr "계정 삭제됨"
+
+msgid "Revoke access"
+msgstr "접근 권한 취소"
+
+msgid "Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup."
+msgstr "데이터베이스 내보내기, 파일 목록 및 파일 묶음을 인증된 HTTPS를 통해 DIRSCHL Backup으로 전송합니다."

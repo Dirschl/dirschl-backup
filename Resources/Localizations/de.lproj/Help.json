@@ -29,7 +29,8 @@
   "database": {
     "introduction": "Eine vollständige WordPress-Sicherung umfasst Website-Dateien und einen separaten SQL-Export der Datenbank.",
     "steps": [
-      "Für **WordPress über HTTPS** installiere das WordPress-Plugin DIRSCHL Backup Connector. Lege in WordPress einen Benutzer mit der Rolle DIRSCHL Backup an und erstelle für ihn ein Anwendungskennwort. Trage in der App Website-Adresse, Benutzer und Kennwort ein und speichere das Kennwort.",
+      "Installiere für **WordPress über HTTPS** den DIRSCHL Backup Connector und lege ein WordPress-Konto mit der Rolle DIRSCHL Backup an. Trage die endgültige HTTPS-Adresse unter **Profil → Datenbank** ein. Für **Anwendungskennwort** erstellst du ein Kennwort für dieses Konto und speicherst es mit dem Benutzernamen in der App.",
+      "Wähle **Connector-Schlüssel**, wenn Wordfence Anwendungskennwörter sperrt. Klicke **Öffentlichen Schlüssel kopieren**. Wähle in WordPress unter **Einstellungen → DIRSCHL Backup** das Backup-Konto, füge den Schlüssel ein und klicke **Mac koppeln**. Bereits gekoppelte Macs kannst du dort prüfen und widerrufen. Prüfe danach die Verbindung in der App.",
       "Mit **WordPress automatisch per SSH** liest die App die Datenbankkonfiguration der Website. Dafür brauchst du SSH und WP-CLI. Alternativ sind ein eigener Datenbankzugang oder eine vorhandene SQL-Datei möglich. Wähle **Nur Dateien**, wenn du keinen SQL-Export benötigst.",
       "Der SQL-Export über SSH funktioniert auch mit HTTPS Stream, SFTP oder FTPS für die Dateien. Trage unter **SSH-Zugang für die Datenbank** Host, Benutzer und absoluten Website-Pfad ein oder übernimm einen vorhandenen SSH-Zugang. Auf dem Server benötigt der Export PHP 8 mit mysqli und mariadb-dump."
     ],
@@ -47,7 +48,7 @@
     "introduction": "Prüfe den Zugang, bevor du den ersten vollständigen Lauf startest. Das spart Zeit bei einem falschen Pfad oder Kennwort.",
     "steps": [
       "Klicke unten im Profil auf **Verbindung prüfen**. Die App prüft den Dateizugang und, sofern eingerichtet, den Datenbankexport getrennt.",
-      "Bei einem Fehler kontrolliere zuerst Host, Benutzer, Protokoll und Website-Pfad. Bei HTTPS prüfe die endgültige URL und die Connector-Installation. Bei Datenbankproblemen prüfe die WordPress-Rolle und das Anwendungskennwort."
+      "Bei einem Fehler im WordPress-Datenbankzugang prüfe die endgültige HTTPS-Adresse und das Backup-Konto. Bei der Anmeldung per Connector-Schlüssel prüfe unter **Einstellungen → DIRSCHL Backup** in WordPress, ob dieser Mac gekoppelt ist."
     ],
     "note": "Die angezeigte Dateimenge ist eine Schätzung vor Kompression. Sie hilft bei der Wahl eines ausreichend großen Sicherungsziels."
   },

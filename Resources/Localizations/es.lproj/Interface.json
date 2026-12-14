@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "La clave de acceso a archivos de HTTPS Stream no está en el llavero de macOS.",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "WordPress rechazó la clave del conector. Comprueba la vinculación, la hora y la versión del plugin.",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "No se pudo firmar la solicitud al conector de WordPress.",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "No se pudo usar la clave del conector de WordPress para firmar la solicitud.",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "La clave del conector de WordPress solo sirve para exportar la base de datos.",
+  "{0} WordPress-Tabellen ({1})": "{0} tablas de WordPress ({1})",
+  "Lesesperre beim Export": "Bloqueo de lectura durante la exportación",
+  "InnoDB, Export per Transaktion": "Exportación de InnoDB mediante una transacción",
+  "Anmeldung": "Autenticación",
+  "Connector-Schlüssel": "Clave del conector",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "Primero vincula este Mac con el conector de WordPress.",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "Introduce la dirección HTTPS canónica del sitio de WordPress.",
+  "Diesen Mac koppeln": "Vincular este Mac",
+  "Öffentlichen Schlüssel kopieren": "Copiar clave pública",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "Añade la clave pública en WordPress, en Ajustes → DIRSCHL Backup. Después, comprueba la conexión.",
   "Suchfeld ab dieser Eintragszahl": "Mostrar el campo de búsqueda a partir de este número de elementos",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "Se aplica a la vista general y a las listas de perfiles y claves de la vista compacta.",
   "Profile suchen": "Buscar perfiles",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "Volver a informar de archivos ausentes",
   "Fehlende Dateien auf den Server hochladen?": "¿Subir al servidor los archivos que faltan?",
   "Fehlende WordPress-Dateien ergänzen": "Añadiendo archivos que faltan de WordPress",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "Las acciones en lote requieren una ruta de archivo para cada entrada."
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "Las acciones en lote requieren una ruta de archivo para cada entrada.",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "No se pudo acceder al llavero ({0}). Desbloquea el llavero de inicio de sesión o permite el acceso a DIRSCHL Backup y vuelve a intentarlo.",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "La copia programada está esperando acceso al llavero. Desbloquéalo o inicia la copia manualmente para autorizar el acceso.",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "Hacer ahora una copia de todos los perfiles habilitados para copias automáticas, aunque ya tengan una copia al día.",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "La copia de seguridad está esperando la autorización del llavero.",
+  "Zugangsdaten freigeben · {0}": "Autorizar credenciales · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "Inicia las copias pendientes tras autorizarlas en el llavero de macOS."
 }

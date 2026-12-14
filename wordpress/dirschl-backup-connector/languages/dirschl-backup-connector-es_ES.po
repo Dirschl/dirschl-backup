@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DIRSCHL Backup Connector 0.1.9\n"
+"Report-Msgid-Bugs-To:\n"
+"PO-Revision-Date: 2026-12-14 17:30+0100\n"
+"Last-Translator: DIRSCHL.com GmbH\n"
+"Language-Team: DIRSCHL.com GmbH\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The paired Mac could not be verified."
+msgstr "No se pudo verificar el Mac vinculado."
+
+msgid "Managing devices requires an administrator signed in over HTTPS."
+msgstr "Para gestionar dispositivos se requiere iniciar sesión como administrador a través de HTTPS."
+
+msgid "Could not save or remove the device."
+msgstr "No se pudo guardar o eliminar el dispositivo."
+
+msgid "The public key is invalid. Copy it again from the Database section in the Mac app."
+msgstr "La clave pública no es válida. Vuelve a copiarla desde la sección Base de datos de la app para Mac."
+
+msgid "Choose an account with the DIRSCHL Backup role."
+msgstr "Elige una cuenta con el perfil DIRSCHL Backup."
+
+msgid "This key is already registered for another account or website."
+msgstr "Esta clave ya está registrada para otra cuenta o sitio web."
+
+msgid "The Mac is paired. Check the connection in the Mac app."
+msgstr "El Mac está vinculado. Comprueba la conexión en la app para Mac."
+
+msgid "This Mac is already paired. Check the connection in the Mac app."
+msgstr "Este Mac ya está vinculado. Comprueba la conexión en la app para Mac."
+
+msgid "Access for this Mac has been revoked."
+msgstr "Se ha revocado el acceso de este Mac."
+
+msgid "Pair a Mac to export your database over HTTPS without WordPress Application Passwords."
+msgstr "Vincula un Mac para exportar la base de datos por HTTPS sin contraseñas de aplicación de WordPress."
+
+msgid "Mac pairing is available for single-site WordPress installations."
+msgstr "La vinculación de Mac está disponible en instalaciones de WordPress de un solo sitio."
+
+msgid "Pairing requires HTTPS and the OpenSSL PHP extension."
+msgstr "La vinculación requiere HTTPS y la extensión OpenSSL de PHP."
+
+msgid "In Users, first create an account with the DIRSCHL Backup role."
+msgstr "En Usuarios, crea primero una cuenta con el perfil DIRSCHL Backup."
+
+msgid "Pair Mac"
+msgstr "Vincular Mac"
+
+msgid "Use this form for new devices. Paired Macs are listed below."
+msgstr "Usa este formulario para dispositivos nuevos. Los Mac vinculados aparecen abajo."
+
+msgid "Backup account"
+msgstr "Cuenta de copia de seguridad"
+
+msgid "Device name"
+msgstr "Nombre del dispositivo"
+
+msgid "Public key"
+msgstr "Clave pública"
+
+msgid "Paired Macs"
+msgstr "Mac vinculados"
+
+msgid "No Macs are paired yet."
+msgstr "Aún no hay ningún Mac vinculado."
+
+msgid "Account removed"
+msgstr "Cuenta eliminada"
+
+msgid "Revoke access"
+msgstr "Revocar acceso"
+
+msgid "Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup."
+msgstr "Transfiere exportaciones de bases de datos, listas y lotes de archivos a DIRSCHL Backup mediante HTTPS con autenticación."

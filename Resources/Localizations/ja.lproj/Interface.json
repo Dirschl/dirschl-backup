@@ -1,4 +1,19 @@
 {
+  "Der Schlüssel für den HTTPS-Stream-Dateizugang fehlt im macOS-Schlüsselbund.": "HTTPS StreamのファイルアクセスキーがmacOSキーチェーンにありません。",
+  "WordPress lehnt den Connector-Schlüssel ab. Kopplung, Uhrzeit und Plugin-Version prüfen.": "WordPressがコネクタキーを拒否しました。ペアリング、システム時刻、プラグインのバージョンを確認してください。",
+  "Die Anfrage an den WordPress-Connector konnte nicht signiert werden.": "WordPressコネクタへのリクエストに署名できませんでした。",
+  "Der WordPress-Connector-Schlüssel konnte nicht zum Signieren verwendet werden.": "WordPressコネクタキーでリクエストに署名できませんでした。",
+  "Der WordPress-Connector-Schlüssel ist nur für den Datenbankexport gültig.": "WordPressコネクタキーはデータベースのエクスポート専用です。",
+  "{0} WordPress-Tabellen ({1})": "WordPressテーブル {0} 件（{1}）",
+  "Lesesperre beim Export": "エクスポート時に読み取りロック",
+  "InnoDB, Export per Transaktion": "InnoDBのトランザクションでエクスポート",
+  "Anmeldung": "認証",
+  "Connector-Schlüssel": "コネクタキー",
+  "Diesen Mac zuerst mit dem WordPress-Connector koppeln.": "まず、このMacをWordPressコネクタとペアリングしてください。",
+  "Die kanonische HTTPS-Adresse der WordPress-Website angeben.": "WordPressサイトの正規HTTPSアドレスを入力してください。",
+  "Diesen Mac koppeln": "このMacをペアリング",
+  "Öffentlichen Schlüssel kopieren": "公開鍵をコピー",
+  "Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen.": "WordPressの設定 → DIRSCHL Backupで公開鍵を追加し、接続をテストしてください。",
   "Suchfeld ab dieser Eintragszahl": "この項目数以上で検索欄を表示",
   "Gilt für die Profilübersicht sowie für Profile und Keys in der Kompaktansicht.": "プロファイルの概要と、コンパクト表示のプロファイルおよびキーに適用されます。",
   "Profile suchen": "プロファイルを検索",
@@ -862,5 +877,11 @@
   "Fehlende Dateien wieder melden": "不足ファイルを再び報告",
   "Fehlende Dateien auf den Server hochladen?": "不足ファイルをサーバーにアップロードしますか？",
   "Fehlende WordPress-Dateien ergänzen": "不足している WordPress ファイルを追加中",
-  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "一括操作には、すべての項目にファイルパスが必要です。"
+  "Sammelaktionen benötigen einen Dateipfad für jeden Eintrag.": "一括操作には、すべての項目にファイルパスが必要です。",
+  "Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.": "キーチェーンへのアクセスに失敗しました（{0}）。ログインキーチェーンのロックを解除するか、DIRSCHL Backup にアクセスを許可してから、もう一度お試しください。",
+  "Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.": "予定されたバックアップはキーチェーンへのアクセスを待機しています。キーチェーンのロックを解除するか、手動でバックアップを開始してアクセスを許可してください。",
+  "Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen.": "自動バックアップを有効にしたすべてのプロファイルを今すぐバックアップします。バックアップが最新のプロファイルも対象です。",
+  "Sicherung wartet auf die Freigabe im Schlüsselbund.": "バックアップはキーチェーンへのアクセス許可を待機しています。",
+  "Zugangsdaten freigeben · {0}": "認証情報へのアクセスを許可 · {0}",
+  "Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund.": "macOS のキーチェーンでアクセスを許可すると、保留中のプロファイルのバックアップを開始します。"
 }

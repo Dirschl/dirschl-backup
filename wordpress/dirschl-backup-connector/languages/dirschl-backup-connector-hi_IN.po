@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DIRSCHL Backup Connector 0.1.9\n"
+"Report-Msgid-Bugs-To:\n"
+"PO-Revision-Date: 2026-12-14 17:30+0100\n"
+"Last-Translator: DIRSCHL.com GmbH\n"
+"Language-Team: DIRSCHL.com GmbH\n"
+"Language: hi_IN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The paired Mac could not be verified."
+msgstr "जुड़े हुए Mac की पुष्टि नहीं हो सकी।"
+
+msgid "Managing devices requires an administrator signed in over HTTPS."
+msgstr "डिवाइस प्रबंधित करने के लिए HTTPS से व्यवस्थापक के रूप में साइन इन करें।"
+
+msgid "Could not save or remove the device."
+msgstr "डिवाइस सहेजा या हटाया नहीं जा सका।"
+
+msgid "The public key is invalid. Copy it again from the Database section in the Mac app."
+msgstr "सार्वजनिक कुंजी अमान्य है। उसे Mac ऐप के डेटाबेस अनुभाग से दोबारा कॉपी करें।"
+
+msgid "Choose an account with the DIRSCHL Backup role."
+msgstr "DIRSCHL Backup भूमिका वाला खाता चुनें।"
+
+msgid "This key is already registered for another account or website."
+msgstr "यह कुंजी किसी अन्य खाते या वेबसाइट के लिए पहले से पंजीकृत है।"
+
+msgid "The Mac is paired. Check the connection in the Mac app."
+msgstr "Mac जुड़ गया है। अब Mac ऐप में कनेक्शन जाँचें।"
+
+msgid "This Mac is already paired. Check the connection in the Mac app."
+msgstr "यह Mac पहले से जुड़ा है। Mac ऐप में कनेक्शन जाँचें।"
+
+msgid "Access for this Mac has been revoked."
+msgstr "इस Mac की पहुँच रद्द कर दी गई है।"
+
+msgid "Pair a Mac to export your database over HTTPS without WordPress Application Passwords."
+msgstr "WordPress एप्लिकेशन पासवर्ड के बिना HTTPS से डेटाबेस निर्यात करने के लिए Mac जोड़ें।"
+
+msgid "Mac pairing is available for single-site WordPress installations."
+msgstr "Mac पेयरिंग एकल-साइट WordPress इंस्टॉलेशन के लिए उपलब्ध है।"
+
+msgid "Pairing requires HTTPS and the OpenSSL PHP extension."
+msgstr "पेयरिंग के लिए HTTPS और PHP का OpenSSL एक्सटेंशन आवश्यक है।"
+
+msgid "In Users, first create an account with the DIRSCHL Backup role."
+msgstr "उपयोगकर्ता अनुभाग में पहले DIRSCHL Backup भूमिका वाला खाता बनाएँ।"
+
+msgid "Pair Mac"
+msgstr "Mac जोड़ें"
+
+msgid "Use this form for new devices. Paired Macs are listed below."
+msgstr "नए डिवाइस के लिए इस फ़ॉर्म का उपयोग करें। जुड़े हुए Mac नीचे दिखते हैं।"
+
+msgid "Backup account"
+msgstr "बैकअप खाता"
+
+msgid "Device name"
+msgstr "डिवाइस का नाम"
+
+msgid "Public key"
+msgstr "सार्वजनिक कुंजी"
+
+msgid "Paired Macs"
+msgstr "जुड़े हुए Mac"
+
+msgid "No Macs are paired yet."
+msgstr "अभी तक कोई Mac नहीं जुड़ा है।"
+
+msgid "Account removed"
+msgstr "खाता हटा दिया गया"
+
+msgid "Revoke access"
+msgstr "पहुँच रद्द करें"
+
+msgid "Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup."
+msgstr "डेटाबेस निर्यात, फ़ाइल सूचियाँ और फ़ाइल बैच प्रमाणीकृत HTTPS के ज़रिए DIRSCHL Backup को भेजता है।"

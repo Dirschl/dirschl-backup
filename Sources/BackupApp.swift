@@ -181,6 +181,17 @@ enum DatabaseMode: String, Codable, CaseIterable {
     }
 }
 
+enum WordPressAuthentication: String, Codable, CaseIterable {
+    case applicationPassword, connectorKey
+
+    var label: String {
+        switch self {
+        case .applicationPassword: localized("Anwendungskennwort")
+        case .connectorKey: localized("Connector-Schlüssel")
+        }
+    }
+}
+
 enum ProfileKind: String, Codable, CaseIterable {
     case wordpress, matomo, storage, application, applicationWithDatabase, database
 
@@ -323,6 +334,7 @@ struct Profile: Codable, Identifiable {
     var dbUser = ""
     var wordpressURL: String?
     var wordpressUser: String?
+    var wordpressAuthentication: WordPressAuthentication?
     var directConnectorURL: String?
     var directConnectorIdentity: String?
     var directConnectorEnabled: Bool?
@@ -709,7 +721,7 @@ extension Profile {
 
     var databaseIdentity: String {
         let address: [String] = switch databaseMode {
-        case .wordpressHTTPS: [wordpressURL ?? "", wordpressUser ?? ""]
+        case .wordpressHTTPS: [wordpressURL ?? "", usesWordPressConnectorKey ? "connector-key" : (wordpressUser ?? "")]
         case .directTLS: [dbHost, String(dbPort ?? 3306), dbName, dbUser]
         case .explicitSSH: databaseSSHConnection.address + [dbHost, String(dbPort ?? 3306), dbName, dbUser]
         case .wordpress, .matomo, .secureTransfer: databaseSSHConnection.address
@@ -718,6 +730,10 @@ extension Profile {
         }
         let data = Data(([databaseMode.rawValue] + address).joined(separator: "\0").utf8)
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    var usesWordPressConnectorKey: Bool {
+        databaseMode == .wordpressHTTPS && wordpressAuthentication == .connectorKey
     }
 
     func lastDatabaseExport(in snapshots: [Snapshot], now: Date = .now) -> Date? {
@@ -2017,6 +2033,21 @@ private final class JobControl: @unchecked Sendable {
     }
 }
 
+struct KeychainAccessError: LocalizedError {
+    let status: OSStatus
+
+    var needsAuthorization: Bool {
+        status == errSecAuthFailed || status == errSecInteractionNotAllowed
+    }
+
+    var errorDescription: String? {
+        if needsAuthorization {
+            return localized("Schlüsselbundzugriff fehlgeschlagen ({0}). Entsperre den Anmeldeschlüsselbund oder erlaube DIRSCHL Backup den Zugriff und versuche es erneut.", String(status))
+        }
+        return localized("Schlüsselbundzugriff fehlgeschlagen ({0}).", String(status))
+    }
+}
+
 struct LocalKeychainItem {
     let service: String
     let account: String
@@ -2140,7 +2171,7 @@ struct LocalKeychainItem {
     }
 
     static func check(_ status: OSStatus) throws {
-        guard status == errSecSuccess else { throw AppError("Schlüsselbundzugriff fehlgeschlagen (\(status)).") }
+        guard status == errSecSuccess else { throw KeychainAccessError(status: status) }
     }
 }
 
@@ -2238,7 +2269,7 @@ enum Credential {
     }
 
     static func removeProfile(_ id: UUID, commit: () throws -> Void) throws {
-        let keys = ["ftp", "db", "wp", "direct", "webdav", "s3", "sftp", "notes"].map { "\($0)-\(id)" }
+        let keys = ["ftp", "db", "wp", "wp-device", "direct", "webdav", "s3", "sftp", "notes"].map { "\($0)-\(id)" }
         let stored = try keys.map { ($0, try item($0).read()) }
         var removed: [(String, Data)] = []
         do {
@@ -2274,6 +2305,57 @@ enum Credential {
         let value = bytes.map { String(format: "%02x", $0) }.joined()
         try save(value, to: name)
         return value
+    }
+
+    struct WordPressDevice: Codable {
+        let site: URL
+        let privateKey: Data
+
+        static func siteURL(_ address: String?) -> URL? {
+            guard let url = Profile.validWebsiteURL(address),
+                  var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                  components.scheme?.lowercased() == "https",
+                  components.query == nil, components.fragment == nil else { return nil }
+            components.host = components.host?.lowercased()
+            components.scheme = "https"
+            if components.port == 443 { components.port = nil }
+            while components.percentEncodedPath.hasSuffix("/") { components.percentEncodedPath.removeLast() }
+            return components.url
+        }
+
+        static func load(for profile: Profile, create: Bool = false, allowInteraction: Bool = true) throws -> Self {
+            guard let site = siteURL(profile.wordpressURL) else {
+                throw AppError(localized("Die kanonische HTTPS-Adresse der WordPress-Website angeben."))
+            }
+            let account = "wp-device-\(profile.id)"
+            let value = try Credential.lookup(account, allowInteraction: allowInteraction)
+            if let data = Data(base64Encoded: value),
+               let existing = try? JSONDecoder().decode(Self.self, from: data), existing.site == site {
+                return existing
+            }
+            guard create else {
+                throw AppError(localized("Diesen Mac zuerst mit dem WordPress-Connector koppeln."))
+            }
+            let key = P256.Signing.PrivateKey()
+            let device = Self(site: site, privateKey: key.derRepresentation)
+            try Credential.save(JSONEncoder().encode(device).base64EncodedString(), to: account)
+            return device
+        }
+
+        var pairingCode: String {
+            get throws {
+                let key = try P256.Signing.PrivateKey(derRepresentation: privateKey)
+                return "DBK1 " + key.publicKey.derRepresentation.base64EncodedString()
+            }
+        }
+
+        var engineCredential: String {
+            get throws {
+                let key = try P256.Signing.PrivateKey(derRepresentation: privateKey)
+                let identifier = SHA256.hash(data: key.publicKey.derRepresentation).map { String(format: "%02x", $0) }.joined()
+                return identifier + "." + privateKey.base64EncodedString()
+            }
+        }
     }
 
     private static func delete(_ name: String) throws {
@@ -2413,6 +2495,7 @@ private struct ProfileJob {
     var status = ""
     var backupTarget: BackupTarget? = nil
     var transferDirection: FileTransferDirection? = nil
+    var isScheduledBackup = false
     let startedAt = ContinuousClock.now
     var progress: JobProgress? {
         didSet {
@@ -2510,6 +2593,7 @@ final class BackupModel: ObservableObject {
     @Published fileprivate private(set) var fileTransferSession: FileTransferSession?
     @Published fileprivate private(set) var pendingBackupStarts: Set<UUID> = []
     @Published private var batchWaitingForProgress: Set<UUID> = []
+    @Published private var batchWaitingForKeychain: Set<UUID> = []
     @Published fileprivate private(set) var websitePreviews: [UUID: LocalPreview] = [:]
     @Published fileprivate private(set) var websitePreviewLoads: [UUID: Task<Void, Never>] = [:]
     @Published fileprivate var localFileRevision = UUID()
@@ -2549,6 +2633,7 @@ final class BackupModel: ObservableObject {
     private let settingsURL: URL
     private let runsInBackground: Bool
     private var retryAfter: [UUID: Date] = [:]
+    private var scheduledBackupLock: Int32?
     private var installingSettings = false
     private var editWatcher: Task<Void, Never>?
     private var uploadCollection: Task<Void, Never>?
@@ -3241,6 +3326,23 @@ final class BackupModel: ObservableObject {
     fileprivate var isStartingBackupBatch: Bool { !batchWaitingForProgress.isEmpty }
     fileprivate var canStartBackupBatch: Bool { !isStartingBackupBatch && !batchCandidates.isEmpty }
 
+    private var batchWaitingProfiles: [Profile] {
+        settings.profiles.filter { $0.includesInBackupBatch && batchWaitingForKeychain.contains($0.id) }
+    }
+
+    fileprivate var backupBatchWaitingForKeychainCount: Int { batchWaitingProfiles.count }
+    fileprivate var canAuthorizeBackupBatch: Bool { batchWaitingProfiles.contains(where: canStartBackup(for:)) }
+
+    fileprivate func authorizeBackupBatch() {
+        for profile in batchWaitingProfiles where canStartBackup(for: profile) {
+            queueManualBackup(profile, inBatch: true, allowCredentialInteraction: true)
+        }
+    }
+
+    fileprivate func hasOverdueBatchProfile(at date: Date) -> Bool {
+        settings.profiles.contains { $0.includesInBackupBatch && scheduledBackupIsDue(for: $0, at: date) }
+    }
+
     fileprivate func startBackupBatch() {
         guard !isStartingBackupBatch else { return }
         var incomplete: [String] = []
@@ -3250,7 +3352,7 @@ final class BackupModel: ObservableObject {
                 incomplete.append("\(profile.name) · \(issue)")
             } else {
                 batchWaitingForProgress.insert(profile.id)
-                queueManualBackup(profile, inBatch: true)
+                queueManualBackup(profile, inBatch: true, allowCredentialInteraction: false)
             }
         }
         if !incomplete.isEmpty {
@@ -3302,7 +3404,7 @@ final class BackupModel: ObservableObject {
         queueManualBackup(updated.profiles[index])
     }
 
-    fileprivate func queueManualBackup(_ profile: Profile, inBatch: Bool = false) {
+    fileprivate func queueManualBackup(_ profile: Profile, inBatch: Bool = false, allowCredentialInteraction: Bool = true) {
         guard canStartBackup(for: profile) else { return }
         let id = profile.id
         pendingBackupStarts.insert(id)
@@ -3313,7 +3415,10 @@ final class BackupModel: ObservableObject {
             }
             if profile.databaseMode != .none && profile.pendingBackupScope == nil && profile.backupContent == nil
                 && profile.kindForDisplay != .database {
-                await loadSnapshotsWhenAvailable(profile, allowInteraction: true, reportErrorInProfile: inBatch)
+                if !allowCredentialInteraction, profile.usesEncryption, encryptedHistoryIsLocked(for: profile) {
+                    _ = try? Credential.lookup(Credential.archiveKey, allowInteraction: false)
+                }
+                await loadSnapshotsWhenAvailable(profile, allowInteraction: allowCredentialInteraction, reportErrorInProfile: inBatch)
             }
             guard !Task.isCancelled, let current = settings.profiles.first(where: { $0.id == id }),
                   !inBatch || current.includesInBackupBatch else { return }
@@ -3326,7 +3431,7 @@ final class BackupModel: ObservableObject {
                 if inBatch { statuses[id] = "Für dieses Profil oder sein Sicherungsarchiv läuft bereits ein Vorgang." }
                 return
             }
-            launch("backup", profile: current, reportErrorInProfile: inBatch)
+            launch("backup", profile: current, reportErrorInProfile: inBatch, allowCredentialInteraction: allowCredentialInteraction)
         }
     }
 
@@ -4102,6 +4207,11 @@ final class BackupModel: ObservableObject {
                                     defaultDays: defaultDays, legacyServiceEnabled: backgroundEnabled)
     }
 
+    fileprivate func scheduledBackupIsDue(for profile: Profile, at date: Date) -> Bool {
+        nextScheduledBackup(for: profile, defaultDays: ScheduledBackupService.savedInterval,
+                            backgroundEnabled: ScheduledBackupService.isEnabled).map { $0 <= date } ?? false
+    }
+
     func loadSnapshotsWhenAvailable(_ profile: Profile, allowInteraction: Bool = false, reportErrorInProfile: Bool = false) async {
         func needsHistory() -> Bool {
             snapshots[profile.id] == nil || (profile.encryptArchive != false && encryptedHistoryIsLocked(for: profile)
@@ -4116,7 +4226,7 @@ final class BackupModel: ObservableObject {
         let includeEncrypted = profile.encryptArchive != false && (allowInteraction
             || (try? Credential.lookup(Credential.archiveKey, allowInteraction: false))?.isEmpty == false)
         launch("snapshots", profile: profile, includeEncryptedSnapshots: includeEncrypted,
-               reportErrorInProfile: reportErrorInProfile)
+               reportErrorInProfile: reportErrorInProfile, allowCredentialInteraction: allowInteraction)
         let key = ProfileJobKey(profileID: profile.id, kind: .history)
         guard let job = jobs[key]?.id else { return }
         while jobs[key]?.id == job {
@@ -4125,17 +4235,41 @@ final class BackupModel: ObservableObject {
         }
     }
 
-    func loadDueBackup() {
-        guard !hasActiveJobs else { return }
+    func loadDueBackups() {
         let now = Date()
-        if let profile = settings.profiles.first(where: { profile in
-            (retryAfter[profile.id] ?? .distantPast) <= now
+        let interval = ScheduledBackupService.savedInterval
+        let serviceEnabled = ScheduledBackupService.isEnabled
+        func dueProfiles() -> [Profile] {
+            settings.profiles.filter { profile in
+                canStartBackup(for: profile) && (retryAfter[profile.id] ?? .distantPast) <= now
                 && ScheduledBackupService.isDue(profile, destination: destination(for: profile), result: scheduledResult(for: profile),
-                                                interval: ScheduledBackupService.savedInterval, now: now,
-                                                legacyServiceEnabled: ScheduledBackupService.isEnabled)
-        }) {
-            launch("backup", profile: profile, automatic: true)
+                                                interval: interval, now: now, legacyServiceEnabled: serviceEnabled)
+            }
         }
+        let candidates = dueProfiles()
+        guard !candidates.isEmpty else { return }
+        do {
+            if scheduledBackupLock == nil {
+                guard let descriptor = try ScheduledBackupService.acquireLock(for: settingsURL) else { return }
+                scheduledBackupLock = descriptor
+                refreshScheduledResults()
+            }
+            defer { releaseScheduledBackupLockIfIdle() }
+            for profile in dueProfiles() where canStartBackup(for: profile) {
+                launch("backup", profile: profile, automatic: true, reportErrorInProfile: true)
+            }
+        } catch {
+            for profile in candidates {
+                retryAfter[profile.id] = now.addingTimeInterval(3600)
+                statuses[profile.id] = error.localizedDescription
+            }
+        }
+    }
+
+    private func releaseScheduledBackupLockIfIdle() {
+        guard let descriptor = scheduledBackupLock, !jobs.values.contains(where: \.isScheduledBackup) else { return }
+        close(descriptor)
+        scheduledBackupLock = nil
     }
 
     func folders(in profile: Profile, directory: String) async throws -> [BackupFolder] {
@@ -4584,7 +4718,8 @@ final class BackupModel: ObservableObject {
                 directory: String? = nil, fileAction: ManagerFileAction? = nil, automatic: Bool = false,
                 connectorExportDirectory: String? = nil, editor: URL? = nil, editCommit: (UUID, EditFileStamp)? = nil,
                 includeEncryptedSnapshots: Bool? = nil, connectorInstallVia: Transport? = nil,
-                reportErrorInProfile: Bool = false, transferIDs: [UUID] = [], queuedUploads: [QueuedUploadRequest]? = nil,
+                reportErrorInProfile: Bool = false, allowCredentialInteraction: Bool = true,
+                transferIDs: [UUID] = [], queuedUploads: [QueuedUploadRequest]? = nil,
                 historyUndo: Bool? = nil, snapshotDeletion: SnapshotDeletion? = nil,
                 quarantineSelection: SecurityQuarantineSelection? = nil, wordpressRepair: WordPressRepairSelection? = nil,
                 migration: MigrationSelection? = nil, migrationCompletion: ((Result<Reply, Error>) -> Void)? = nil) {
@@ -4611,11 +4746,11 @@ final class BackupModel: ObservableObject {
             error = nil
         }
         do {
-            let allowCredentialInteraction = !runsInBackground && !automatic
+            let allowCredentialInteraction = allowCredentialInteraction && !runsInBackground && !automatic
             let selectedScope: BackupScope? = action == "backup"
                 ? (automatic ? profile.configuredBackupContent.scope : backupScope(for: profile)) : nil
             let needsPassword = switch action {
-            case "probe", "installDirectConnector", "verifyDirectConnector", "uploadMigration": false
+            case "probe", "exportDirectConnector", "installDirectConnector", "verifyDirectConnector", "uploadMigration": false
             case "manageFiles": queuedUploads?.contains(where: \.encrypted) == true
                 || (fileAction?.side == "archive" && snapshot?.folder == nil)
             case "backup": profile.usesEncryption
@@ -4646,14 +4781,19 @@ final class BackupModel: ObservableObject {
             let databaseCredentialError: String?
             let checksDatabase = action == "probe" || selectedScope?.database == true
             let usesWordPressFileConnector = accessesFiles && profile.fileTransport == .ftps && !usesConnector
-                && profile.databaseMode == .wordpressHTTPS
+                && profile.databaseMode == .wordpressHTTPS && !profile.usesWordPressConnectorKey
             let cloudSecret = accessesFiles || fileAction?.side == "remote" || fileAction?.command == "copy"
                 ? try profile.cloudCredentialKey.map { try Credential.lookup($0, allowInteraction: allowCredentialInteraction) } : nil
             let sftpPassword = accessesFiles || fileAction?.side == "remote" || fileAction?.transferDirection == .toServer || wordpressRepair != nil
                 ? try profile.sftpCredentialKey.map { try Credential.lookup($0, allowInteraction: allowCredentialInteraction) } : nil
             do {
-                db = checksDatabase || usesWordPressFileConnector
-                    ? try dbKey.map { try Credential.lookup($0, allowInteraction: allowCredentialInteraction) } ?? "" : ""
+                if checksDatabase && profile.usesWordPressConnectorKey {
+                    db = try Credential.WordPressDevice.load(for: profile, allowInteraction: allowCredentialInteraction)
+                        .engineCredential
+                } else {
+                    db = checksDatabase || usesWordPressFileConnector
+                        ? try dbKey.map { try Credential.lookup($0, allowInteraction: allowCredentialInteraction) } ?? "" : ""
+                }
                 databaseCredentialError = nil
             } catch {
                 guard action == "probe" || !checksDatabase else { throw error }
@@ -4708,8 +4848,9 @@ final class BackupModel: ObservableObject {
             let usesArchive = key.kind == .backup || key.kind == .security || action == "deleteSnapshots" || action == "exportMigration"
             let job = ProfileJob(action: action, archiveOwner: usesArchive ? profile.linkedBackupFolder?.owner ?? profile.id : nil,
                                  status: runningStatus, backupTarget: key.kind == .backup ? target : nil,
-                                 transferDirection: fileAction?.transferDirection)
+                                 transferDirection: fileAction?.transferDirection, isScheduledBackup: key.kind == .backup && automatic)
             jobs[key] = job
+            if key.kind == .backup { batchWaitingForKeychain.remove(profile.id) }
             if transferIDs.isEmpty {
                 if !reportErrorInProfile { error = nil }
                 message = nil
@@ -4731,6 +4872,7 @@ final class BackupModel: ObservableObject {
                         if fileAction?.changesServerFiles == true || wordpressRepair != nil { serverFileRevision = UUID() }
                     }
                     jobs.removeValue(forKey: key)
+                    if job.isScheduledBackup { releaseScheduledBackupLockIfIdle() }
                     if key.kind == .backup { batchWaitingForProgress.remove(key.profileID) }
                     if job.isExclusive { startNextFileTransfer() }
                 }
@@ -4960,13 +5102,21 @@ final class BackupModel: ObservableObject {
                 statuses[profile.id] = error.localizedDescription
             } else if let (id, _) = editCommit, let edit = remoteEdits.first(where: { $0.id == id }) {
                 suspendEdit(id, message: "\(error.localizedDescription) Arbeitskopie: \(edit.file.path)")
-            } else {
-                if automatic { retryAfter[profile.id] = Date().addingTimeInterval(3600) }
-                if reportErrorInProfile {
-                    statuses[profile.id] = error.localizedDescription
+            } else if automatic {
+                retryAfter[profile.id] = Date().addingTimeInterval(3600)
+                if (error as? KeychainAccessError)?.needsAuthorization == true {
+                    statuses[profile.id] = localized("Automatische Sicherung wartet auf den Schlüsselbund. Entsperre ihn oder starte die Sicherung manuell, um den Zugriff freizugeben.")
                 } else {
-                    self.error = error.localizedDescription
+                    statuses[profile.id] = localized("Sicherung fehlgeschlagen. {0}", error.localizedDescription)
                 }
+            } else if action == "backup", !allowCredentialInteraction,
+                      (error as? KeychainAccessError)?.needsAuthorization == true {
+                batchWaitingForKeychain.insert(profile.id)
+                statuses[profile.id] = localized("Sicherung wartet auf die Freigabe im Schlüsselbund.")
+            } else if reportErrorInProfile {
+                statuses[profile.id] = error.localizedDescription
+            } else {
+                self.error = error.localizedDescription
             }
         }
     }
@@ -5078,38 +5228,68 @@ private enum ScheduledBackupService {
         return next.map { $0 <= now } ?? false
     }
 
-    static func run(profilesFile: URL, interval: Int, enabled: () -> Bool) async throws {
-        guard enabled(), intervalRange.contains(interval), FileManager.default.fileExists(atPath: profilesFile.path) else { return }
+    // Both runners use this lock because registration does not guarantee launchd has started the service.
+    static func acquireLock(for profilesFile: URL) throws -> Int32? {
         let lockFile = profilesFile.deletingLastPathComponent().appendingPathComponent("ScheduledBackups.lock")
-        let descriptor = open(lockFile.path, O_CREAT | O_RDWR | O_CLOEXEC, 0o600)
-        guard descriptor >= 0 else { throw AppError("Der Sicherungsdienst konnte seine Sperrdatei nicht öffnen.") }
-        defer { close(descriptor) }
-        guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else { return }
+        let descriptor = open(lockFile.path, O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
+        let message = "Der Sicherungsdienst konnte seine Sperrdatei nicht öffnen."
+        guard descriptor >= 0 else { throw AppError(message) }
+        if flock(descriptor, LOCK_EX | LOCK_NB) == 0 { return descriptor }
+        let busy = errno == EWOULDBLOCK
+        close(descriptor)
+        if busy { return nil }
+        throw AppError(message)
+    }
 
+    static func run(profilesFile: URL, interval: Int, enabled: () -> Bool) async throws {
+        guard enabled(), intervalRange.contains(interval), FileManager.default.fileExists(atPath: profilesFile.path),
+              let descriptor = try acquireLock(for: profilesFile) else { return }
+        defer { close(descriptor) }
+
+        let model = BackupModel(settingsURL: profilesFile, runsInBackground: true)
         var results = readResults(for: profilesFile)
-        let ids = BackupModel(settingsURL: profilesFile, runsInBackground: true).settings.profiles.map(\.id)
-        for id in ids {
-            guard enabled(), !Task.isCancelled else { break }
-            let model = BackupModel(settingsURL: profilesFile, runsInBackground: true)
-            guard let profile = model.settings.profiles.first(where: { $0.id == id }) else { continue }
-            let destination = model.destination(for: profile)
-            let attemptedAt = Date()
-            let previous = results[id.uuidString]
-            guard isDue(profile, destination: destination, result: previous, interval: interval, now: attemptedAt) else { continue }
-            model.launch("backup", profile: profile, automatic: true)
-            while model.backupJob(for: id) != nil { try await Task.sleep(for: .milliseconds(200)) }
-            let completed = model.settings.profiles.first { $0.id == id }
-            let lastSuccess = completed?.lastBackup
-            let saved = lastSuccess.map { $0 >= attemptedAt } == true
-            let previousSuccess = previous.flatMap { $0.matches(profile, destination: destination) ? $0.lastSuccess : nil }
-            let detail = saved ? (model.statuses[id] ?? "Sicherung erstellt.")
-                : (model.error ?? model.statuses[id] ?? "Sicherung fehlgeschlagen.")
-            results[id.uuidString] = ScheduledBackupResult(destination: destination, linkedFolder: profile.linkedBackupFolder,
-                                                           attemptedAt: attemptedAt, lastSuccess: saved ? lastSuccess : previousSuccess,
-                                                           message: detail,
-                                                           snapshot: saved ? completed?.lastBackupSnapshot : (previousSuccess == nil ? nil : previous?.snapshot))
-            try JSONEncoder().encode(results).write(to: resultsFile(for: profilesFile), options: .atomic)
+        var waiting = model.settings.profiles
+        var pending: [(profile: Profile, destination: String, attemptedAt: Date)] = []
+        var writeError: Error?
+        while !waiting.isEmpty || !pending.isEmpty {
+            let candidates = waiting
+            waiting.removeAll()
+            for profile in candidates {
+                guard enabled(), !Task.isCancelled else { break }
+                let destination = model.destination(for: profile)
+                let attemptedAt = Date()
+                guard isDue(profile, destination: destination, result: results[profile.id.uuidString],
+                            interval: interval, now: attemptedAt) else { continue }
+                guard model.canStartBackup(for: profile) else {
+                    waiting.append(profile)
+                    continue
+                }
+                model.launch("backup", profile: profile, automatic: true, reportErrorInProfile: true)
+                pending.append((profile, destination, attemptedAt))
+            }
+
+            let finished = pending.filter { model.backupJob(for: $0.profile.id) == nil }
+            pending.removeAll { model.backupJob(for: $0.profile.id) == nil }
+            for (profile, destination, attemptedAt) in finished {
+                let id = profile.id
+                let current = model.settings.profiles.first { $0.id == id }
+                let lastSuccess = current?.lastBackup
+                let saved = lastSuccess.map { $0 >= attemptedAt } == true
+                let previous = results[id.uuidString].flatMap { $0.matches(profile, destination: destination) ? $0 : nil }
+                results[id.uuidString] = ScheduledBackupResult(destination: destination, linkedFolder: profile.linkedBackupFolder,
+                                                               attemptedAt: attemptedAt, lastSuccess: saved ? lastSuccess : previous?.lastSuccess,
+                                                               message: model.statuses[id] ?? (saved ? "Sicherung erstellt." : "Sicherung fehlgeschlagen."),
+                                                               snapshot: saved ? current?.lastBackupSnapshot : previous?.snapshot)
+            }
+            if !finished.isEmpty {
+                do {
+                    try JSONEncoder().encode(results).write(to: resultsFile(for: profilesFile), options: .atomic)
+                    writeError = nil
+                } catch { writeError = error }
+            }
+            if !pending.isEmpty { try await Task.sleep(for: .milliseconds(200)) }
         }
+        if let writeError { throw writeError }
     }
 }
 
@@ -5273,9 +5453,7 @@ struct DirschlBackupApp: App {
         model.refreshScheduledResults()
         model.refreshSecurityReports()
         model.maintainServerTrash()
-        if !ScheduledBackupService.isEnabled || ScheduledBackupService.agent.status != .enabled {
-            model.loadDueBackup()
-        }
+        model.loadDueBackups()
     }
 }
 
@@ -6328,27 +6506,24 @@ private struct BackupWindow: View {
                 VStack(spacing: 0) {
                     Divider()
                     if sidebarSection == .profiles {
-                        Button(action: model.startBackupBatch) {
-                            HStack(spacing: 6) {
-                                if model.isStartingBackupBatch {
-                                    ProgressView()
-                                        .controlSize(.small)
-                                        .accessibilityHidden(true)
-                                } else {
-                                    Image(systemName: "arrow.down.to.line")
-                                        .accessibilityHidden(true)
-                                }
-                                Text(localized("Alle sichern"))
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 25)
+                        TimelineView(.everyMinute) { time in
+                            batchBackupButton(overdue: model.hasOverdueBatchProfile(at: time.date))
                         }
-                        .buttonStyle(.bordered)
                         .guideHighlight(.batch, active: model.helpTarget)
                         .disabled(!model.canStartBackupBatch)
-                        .help(localized("Alle freigegebenen Profile parallel sichern"))
+                        .help(localized("Alle für automatische Sicherungen freigegebenen Profile sofort sichern. Das gilt auch für aktuelle Sicherungen."))
                         .accessibilityValue(model.isStartingBackupBatch ? localized("Sicherungen starten") : "")
                         .padding(.horizontal, 12)
                         .padding(.top, 8 + 2 / displayScale)
+                        if model.backupBatchWaitingForKeychainCount > 0 {
+                            Button(localized("Zugangsdaten freigeben · {0}", model.backupBatchWaitingForKeychainCount),
+                                   systemImage: "lock", action: model.authorizeBackupBatch)
+                                .buttonStyle(.borderless)
+                                .disabled(!model.canAuthorizeBackupBatch)
+                                .help(localized("Startet die ausstehenden Profile nach der Freigabe im macOS-Schlüsselbund."))
+                                .padding(.horizontal, 12)
+                                .padding(.top, 4)
+                        }
                     }
                     HStack(spacing: 7) {
                         Menu {
@@ -6517,6 +6692,25 @@ private struct BackupWindow: View {
         }
     }
 
+    @ViewBuilder private func batchBackupButton(overdue: Bool) -> some View {
+        let button = Button(action: model.startBackupBatch) {
+            HStack(spacing: 6) {
+                if model.isStartingBackupBatch {
+                    ProgressView().controlSize(.small).accessibilityHidden(true)
+                } else {
+                    Image(systemName: "arrow.down.to.line").accessibilityHidden(true)
+                }
+                Text(localized("Alle sichern"))
+            }
+            .frame(maxWidth: .infinity, minHeight: 25)
+        }
+        if overdue {
+            button.buttonStyle(.borderedProminent).tint(Color(nsColor: .systemRed))
+        } else {
+            button.buttonStyle(.bordered)
+        }
+    }
+
     @ViewBuilder private func sidebarNumber(for profile: Profile) -> some View {
         let scan = model.securityProgress(for: profile)
         let backup = model.backupJob(for: profile.id)
@@ -6543,10 +6737,14 @@ private struct BackupWindow: View {
                 .accessibilityLabel(model.backupJob(for: profile.id)?.pausing == true ? localized("Sicherung wird pausiert") : localized("Sicherung startet"))
         } else {
             TimelineView(.everyMinute) { time in
-                if let age = model.backupAge(for: profile, at: time.date) {
-                    Text(String(age))
+                let age = model.backupAge(for: profile, at: time.date)
+                let due = model.scheduledBackupIsDue(for: profile, at: time.date)
+                if age != nil || due {
+                    let value = age.map(String.init) ?? "—"
+                    Text(value)
                         .font(.callout.weight(.medium).monospacedDigit())
-                        .foregroundStyle(profile.includesInBackupBatch ? Color(nsColor: .systemBlue) : Color.primary)
+                        .foregroundStyle(due ? Color(nsColor: .systemRed)
+                                         : profile.includesInBackupBatch ? Color(nsColor: .systemBlue) : Color.primary)
                         .padding(.horizontal, 6)
                         .background {
                             if model.selection == profile.id {
@@ -6554,8 +6752,10 @@ private struct BackupWindow: View {
                             }
                         }
                         .frame(minWidth: 32, alignment: .trailing)
-                        .accessibilityLabel(localized("Alter der Sicherung in Tagen"))
-                        .accessibilityValue(String(age))
+                        .help(due ? localized("Fällig") : localized("Alter der Sicherung in Tagen"))
+                        .accessibilityLabel(due ? localized("Überfällig") + " · " + localized("Alter der Sicherung in Tagen")
+                                            : localized("Alter der Sicherung in Tagen"))
+                        .accessibilityValue(value)
                 }
             }
         }
@@ -7125,9 +7325,13 @@ private struct ProfileDetail: View {
             Button(job.pausing ? localized("Wird pausiert …") : localized("Pausieren")) { model.pauseBackup(profile.id) }
                 .disabled(job.pausing)
         } else {
-            Button(profile.pausedBackup == true ? localized("Fortsetzen") : localized("Jetzt sichern"), action: startBackup)
-                .buttonStyle(.borderedProminent)
-                .disabled(!model.canStartBackup(for: profile))
+            TimelineView(.everyMinute) { time in
+                let due = profile.pausedBackup != true && model.scheduledBackupIsDue(for: profile, at: time.date)
+                Button(profile.pausedBackup == true ? localized("Fortsetzen") : localized("Jetzt sichern"), action: startBackup)
+                    .buttonStyle(.borderedProminent)
+                    .tint(due ? Color(nsColor: .systemRed) : nil)
+                    .disabled(!model.canStartBackup(for: profile))
+            }
         }
     }
 
@@ -7376,8 +7580,37 @@ private struct ProfileDetail: View {
                 }
                 if profile.databaseMode == .wordpressHTTPS {
                     field(localized("Website"), Binding(get: { profile.wordpressURL ?? "" }, set: { profile.wordpressURL = $0 }), "https://example.com")
-                    field(localized("WordPress-Benutzer"), Binding(get: { profile.wordpressUser ?? "" }, set: { profile.wordpressUser = $0 }), localized("Benutzer mit Rolle DIRSCHL Backup"))
-                    secret(localized("Anwendungskennwort"), value: $wordpressPassword, key: "wp-\(profile.id)")
+                    GridRow {
+                        Text(localized("Anmeldung")).foregroundStyle(.secondary)
+                        Picker(localized("Anmeldung"), selection: Binding(
+                            get: { profile.wordpressAuthentication ?? .applicationPassword },
+                            set: { profile.wordpressAuthentication = $0 }
+                        )) {
+                            ForEach(WordPressAuthentication.allCases, id: \.self) { Text($0.label).tag($0) }
+                        }
+                        .labelsHidden()
+                    }
+                    if profile.usesWordPressConnectorKey {
+                        GridRow {
+                            Text(localized("Diesen Mac koppeln")).foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 6) {
+                                Button(localized("Öffentlichen Schlüssel kopieren")) {
+                                    do {
+                                        let code = try Credential.WordPressDevice.load(for: profile, create: true).pairingCode
+                                        NSPasteboard.general.clearContents()
+                                        NSPasteboard.general.setString(code, forType: .string)
+                                    } catch {
+                                        model.error = error.localizedDescription
+                                    }
+                                }
+                                Text(localized("Den öffentlichen Schlüssel in WordPress unter Einstellungen → DIRSCHL Backup eintragen. Danach die Verbindung prüfen."))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        field(localized("WordPress-Benutzer"), Binding(get: { profile.wordpressUser ?? "" }, set: { profile.wordpressUser = $0 }), localized("Benutzer mit Rolle DIRSCHL Backup"))
+                        secret(localized("Anwendungskennwort"), value: $wordpressPassword, key: "wp-\(profile.id)")
+                    }
                 }
                 if profile.databaseMode == .manual {
                     GridRow {

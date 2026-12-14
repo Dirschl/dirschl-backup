@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DIRSCHL Backup Connector 0.1.9\n"
+"Report-Msgid-Bugs-To:\n"
+"PO-Revision-Date: 2026-12-14 17:30+0100\n"
+"Last-Translator: DIRSCHL.com GmbH\n"
+"Language-Team: DIRSCHL.com GmbH\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The paired Mac could not be verified."
+msgstr "Das gekoppelte Gerät konnte nicht bestätigt werden."
+
+msgid "Managing devices requires an administrator signed in over HTTPS."
+msgstr "Die Geräteverwaltung benötigt eine sichere Administratoranmeldung."
+
+msgid "Could not save or remove the device."
+msgstr "Das Gerät konnte nicht gespeichert oder entfernt werden."
+
+msgid "The public key is invalid. Copy it again from the Database section in the Mac app."
+msgstr "Der öffentliche Schlüssel ist ungültig. Kopiere ihn erneut aus dem Datenbankbereich der Mac-App."
+
+msgid "Choose an account with the DIRSCHL Backup role."
+msgstr "Wähle ein Konto mit der Rolle DIRSCHL Backup."
+
+msgid "This key is already registered for another account or website."
+msgstr "Dieser Schlüssel ist bereits für ein anderes Konto oder eine andere Website hinterlegt."
+
+msgid "The Mac is paired. Check the connection in the Mac app."
+msgstr "Der Mac ist gekoppelt. Prüfe jetzt die Verbindung in der Mac-App."
+
+msgid "This Mac is already paired. Check the connection in the Mac app."
+msgstr "Dieser Mac ist bereits gekoppelt. Prüfe die Verbindung in der Mac-App."
+
+msgid "Access for this Mac has been revoked."
+msgstr "Der Zugriff für diesen Mac wurde widerrufen."
+
+msgid "Pair a Mac to export your database over HTTPS without WordPress Application Passwords."
+msgstr "Kopple einen Mac für den Datenbankexport über HTTPS. WordPress-Anwendungskennwörter sind dafür nicht erforderlich."
+
+msgid "Mac pairing is available for single-site WordPress installations."
+msgstr "Die Mac-Kopplung ist für einzelne WordPress-Installationen verfügbar."
+
+msgid "Pairing requires HTTPS and the OpenSSL PHP extension."
+msgstr "Für die Kopplung sind HTTPS und die PHP-Erweiterung OpenSSL erforderlich."
+
+msgid "In Users, first create an account with the DIRSCHL Backup role."
+msgstr "Lege unter Benutzer zuerst ein Konto mit der Rolle DIRSCHL Backup an."
+
+msgid "Pair Mac"
+msgstr "Mac koppeln"
+
+msgid "Use this form for new devices. Paired Macs are listed below."
+msgstr "Dieses Formular ist für neue Geräte. Bereits gekoppelte Macs stehen unten in der Liste."
+
+msgid "Backup account"
+msgstr "Backup-Konto"
+
+msgid "Device name"
+msgstr "Gerätename"
+
+msgid "Public key"
+msgstr "Öffentlicher Schlüssel"
+
+msgid "Paired Macs"
+msgstr "Gekoppelte Macs"
+
+msgid "No Macs are paired yet."
+msgstr "Es ist noch kein Mac gekoppelt."
+
+msgid "Account removed"
+msgstr "Konto entfernt"
+
+msgid "Revoke access"
+msgstr "Zugriff widerrufen"
+
+msgid "Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup."
+msgstr "Überträgt Datenbankexporte, Dateilisten und Dateipakete authentifiziert über HTTPS an DIRSCHL Backup."

@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DIRSCHL Backup Connector 0.1.9\n"
+"Report-Msgid-Bugs-To:\n"
+"PO-Revision-Date: 2026-12-14 17:30+0100\n"
+"Last-Translator: DIRSCHL.com GmbH\n"
+"Language-Team: DIRSCHL.com GmbH\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The paired Mac could not be verified."
+msgstr "تعذّر التحقق من جهاز Mac المرتبط."
+
+msgid "Managing devices requires an administrator signed in over HTTPS."
+msgstr "تتطلب إدارة الأجهزة تسجيل دخول المسؤول عبر HTTPS."
+
+msgid "Could not save or remove the device."
+msgstr "تعذّر حفظ الجهاز أو إزالته."
+
+msgid "The public key is invalid. Copy it again from the Database section in the Mac app."
+msgstr "المفتاح العام غير صالح. انسخه مجددًا من قسم قاعدة البيانات في تطبيق Mac."
+
+msgid "Choose an account with the DIRSCHL Backup role."
+msgstr "اختر حسابًا بدور DIRSCHL Backup."
+
+msgid "This key is already registered for another account or website."
+msgstr "هذا المفتاح مسجل بالفعل لحساب أو موقع آخر."
+
+msgid "The Mac is paired. Check the connection in the Mac app."
+msgstr "تم ربط جهاز Mac. اختبر الاتصال في تطبيق Mac."
+
+msgid "This Mac is already paired. Check the connection in the Mac app."
+msgstr "جهاز Mac هذا مرتبط بالفعل. اختبر الاتصال في تطبيق Mac."
+
+msgid "Access for this Mac has been revoked."
+msgstr "تم إلغاء وصول جهاز Mac هذا."
+
+msgid "Pair a Mac to export your database over HTTPS without WordPress Application Passwords."
+msgstr "اربط جهاز Mac لتصدير قاعدة البيانات عبر HTTPS دون كلمات مرور تطبيقات WordPress."
+
+msgid "Mac pairing is available for single-site WordPress installations."
+msgstr "ربط أجهزة Mac متاح لتثبيتات WordPress أحادية الموقع."
+
+msgid "Pairing requires HTTPS and the OpenSSL PHP extension."
+msgstr "يتطلب الربط HTTPS وامتداد OpenSSL لـ PHP."
+
+msgid "In Users, first create an account with the DIRSCHL Backup role."
+msgstr "أنشئ أولاً حسابًا بدور DIRSCHL Backup ضمن المستخدمين."
+
+msgid "Pair Mac"
+msgstr "ربط Mac"
+
+msgid "Use this form for new devices. Paired Macs are listed below."
+msgstr "استخدم هذا النموذج للأجهزة الجديدة. تظهر أجهزة Mac المرتبطة أدناه."
+
+msgid "Backup account"
+msgstr "حساب النسخ الاحتياطي"
+
+msgid "Device name"
+msgstr "اسم الجهاز"
+
+msgid "Public key"
+msgstr "المفتاح العام"
+
+msgid "Paired Macs"
+msgstr "أجهزة Mac المرتبطة"
+
+msgid "No Macs are paired yet."
+msgstr "لم يتم ربط أي جهاز Mac بعد."
+
+msgid "Account removed"
+msgstr "تمت إزالة الحساب"
+
+msgid "Revoke access"
+msgstr "إلغاء الوصول"
+
+msgid "Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup."
+msgstr "ينقل صادرات قاعدة البيانات وقوائم الملفات وحزمها إلى DIRSCHL Backup عبر HTTPS مع المصادقة."

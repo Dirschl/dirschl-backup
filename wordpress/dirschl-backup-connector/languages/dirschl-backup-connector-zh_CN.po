@@ -1,0 +1,80 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: DIRSCHL Backup Connector 0.1.9\n"
+"Report-Msgid-Bugs-To:\n"
+"PO-Revision-Date: 2026-12-14 17:30+0100\n"
+"Last-Translator: DIRSCHL.com GmbH\n"
+"Language-Team: DIRSCHL.com GmbH\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "The paired Mac could not be verified."
+msgstr "无法验证已配对的 Mac。"
+
+msgid "Managing devices requires an administrator signed in over HTTPS."
+msgstr "管理设备需要管理员通过 HTTPS 登录。"
+
+msgid "Could not save or remove the device."
+msgstr "无法保存或移除设备。"
+
+msgid "The public key is invalid. Copy it again from the Database section in the Mac app."
+msgstr "公钥无效。请从 Mac App 的数据库设置中重新复制。"
+
+msgid "Choose an account with the DIRSCHL Backup role."
+msgstr "请选择具有 DIRSCHL Backup 角色的账户。"
+
+msgid "This key is already registered for another account or website."
+msgstr "此密钥已为其他账户或网站注册。"
+
+msgid "The Mac is paired. Check the connection in the Mac app."
+msgstr "Mac 已配对。请在 Mac App 中测试连接。"
+
+msgid "This Mac is already paired. Check the connection in the Mac app."
+msgstr "此 Mac 已配对。请在 Mac App 中测试连接。"
+
+msgid "Access for this Mac has been revoked."
+msgstr "此 Mac 的访问权限已撤销。"
+
+msgid "Pair a Mac to export your database over HTTPS without WordPress Application Passwords."
+msgstr "配对 Mac 后，即可通过 HTTPS 导出数据库，无需 WordPress 应用程序密码。"
+
+msgid "Mac pairing is available for single-site WordPress installations."
+msgstr "Mac 配对适用于单站点 WordPress 安装。"
+
+msgid "Pairing requires HTTPS and the OpenSSL PHP extension."
+msgstr "配对需要 HTTPS 和 PHP OpenSSL 扩展。"
+
+msgid "In Users, first create an account with the DIRSCHL Backup role."
+msgstr "请先在“用户”中创建具有 DIRSCHL Backup 角色的账户。"
+
+msgid "Pair Mac"
+msgstr "配对 Mac"
+
+msgid "Use this form for new devices. Paired Macs are listed below."
+msgstr "此表单用于添加新设备。已配对的 Mac 列在下方。"
+
+msgid "Backup account"
+msgstr "备份账户"
+
+msgid "Device name"
+msgstr "设备名称"
+
+msgid "Public key"
+msgstr "公钥"
+
+msgid "Paired Macs"
+msgstr "已配对的 Mac"
+
+msgid "No Macs are paired yet."
+msgstr "尚未配对任何 Mac。"
+
+msgid "Account removed"
+msgstr "账户已移除"
+
+msgid "Revoke access"
+msgstr "撤销访问权限"
+
+msgid "Transfers authenticated database exports, file lists and file batches over HTTPS to DIRSCHL Backup."
+msgstr "通过经过身份验证的 HTTPS 将数据库导出、文件列表和文件批次传输到 DIRSCHL Backup。"

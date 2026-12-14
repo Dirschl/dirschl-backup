@@ -29,7 +29,8 @@
   "database": {
     "introduction": "Una copia completa de WordPress incluye los archivos del sitio y una exportación SQL separada.",
     "steps": [
-      "Para **WordPress por HTTPS**, instala el plugin DIRSCHL Backup Connector. En WordPress, crea un usuario con el rol DIRSCHL Backup y una contraseña de aplicación. Introduce la URL, el usuario y la contraseña en la aplicación y guarda la contraseña.",
+      "Para **WordPress por HTTPS**, instala DIRSCHL Backup Connector y crea una cuenta de WordPress con el perfil DIRSCHL Backup. Introduce la dirección HTTPS definitiva en **Perfil → Base de datos**. Si eliges **Contraseña de aplicación**, crea una para esa cuenta y guárdala con el nombre de usuario en la aplicación.",
+      "Elige **Clave del conector** si Wordfence bloquea las contraseñas de aplicación. Pulsa **Copiar clave pública**. En WordPress, abre **Ajustes → DIRSCHL Backup**, selecciona la cuenta de copia de seguridad, pega la clave y pulsa **Vincular Mac**. Allí puedes revisar o revocar los dispositivos vinculados. Luego comprueba la conexión en la aplicación.",
       "**WordPress automático por SSH** lee la configuración de base de datos del sitio y necesita SSH y WP-CLI. También puedes usar una conexión propia o un archivo SQL existente. Selecciona **Solo archivos** si no necesitas SQL.",
       "La exportación SQL por SSH también funciona si usas HTTPS Stream, SFTP o FTPS para los archivos. En **Acceso SSH a la base de datos**, indica el servidor, el usuario y la ruta absoluta del sitio, o reutiliza un acceso SSH existente. El servidor necesita PHP 8 con mysqli y mariadb-dump."
     ],
@@ -47,7 +48,7 @@
     "introduction": "Comprueba la conexión antes de la primera copia completa para encontrar errores de ruta o contraseña.",
     "steps": [
       "Pulsa **Comprobar conexión** al final del perfil. La aplicación comprueba por separado el acceso a los archivos y la exportación de base de datos configurada.",
-      "Si falla, revisa el host, el usuario, el protocolo y la ruta. Para HTTPS, verifica la URL final y la instalación. Si falla la base de datos, revisa el rol de WordPress y la contraseña de aplicación."
+      "Si falla la comprobación de la base de datos de WordPress, verifica la dirección HTTPS y la cuenta de copia de seguridad. Si usas una clave del conector, comprueba en **Ajustes → DIRSCHL Backup** si este Mac está vinculado."
     ],
     "note": "El tamaño de archivos indicado es una estimación anterior a la compresión. Úsalo para calcular el espacio libre necesario."
   },

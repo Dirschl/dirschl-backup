@@ -29,7 +29,8 @@
   "database": {
     "introduction": "Une sauvegarde WordPress complète comprend les fichiers du site et un export SQL séparé.",
     "steps": [
-      "Pour **WordPress via HTTPS**, installez l’extension DIRSCHL Backup Connector. Créez un utilisateur WordPress avec le rôle DIRSCHL Backup et un mot de passe d’application. Saisissez l’adresse, l’utilisateur et le mot de passe dans l’application, puis enregistrez-le.",
+      "Pour **WordPress via HTTPS**, installez DIRSCHL Backup Connector et créez un compte WordPress doté du rôle DIRSCHL Backup. Saisissez l’adresse HTTPS définitive dans **Profil → Base de données**. Si vous choisissez **Mot de passe d’application**, créez-en un pour ce compte et enregistrez-le dans l’app avec le nom d’utilisateur.",
+      "Choisissez **Clé du connecteur** si Wordfence bloque les mots de passe d’application. Cliquez sur **Copier la clé publique**. Dans WordPress, ouvrez **Réglages → DIRSCHL Backup**, choisissez le compte de sauvegarde, collez la clé et cliquez sur **Associer le Mac**. Vous pourrez y consulter ou révoquer les appareils associés. Testez ensuite la connexion dans l’app.",
       "**WordPress automatique via SSH** lit la configuration du site. SSH et WP-CLI sont nécessaires. Vous pouvez aussi configurer une autre connexion ou sélectionner un fichier SQL existant. Choisissez **Fichiers uniquement** si vous n’avez pas besoin du SQL.",
       "L’export SQL par SSH fonctionne aussi avec HTTPS Stream, SFTP ou FTPS pour les fichiers. Dans **Accès SSH à la base de données**, indiquez l’hôte, l’utilisateur et le chemin absolu du site, ou réutilisez un accès SSH existant. Le serveur requiert PHP 8 avec mysqli et mariadb-dump."
     ],
@@ -47,7 +48,7 @@
     "introduction": "Testez avant la première sauvegarde complète pour repérer les erreurs de chemin ou de mot de passe.",
     "steps": [
       "Cliquez sur **Tester la connexion** en bas du profil. L’accès aux fichiers et l’export configuré sont vérifiés séparément.",
-      "En cas d’erreur, vérifiez l’hôte, l’utilisateur, le protocole et le chemin. Pour HTTPS, contrôlez l’URL finale et l’installation. Pour la base, vérifiez le rôle WordPress et le mot de passe d’application."
+      "Si la vérification de la base WordPress échoue, vérifiez l’adresse HTTPS définitive et le compte de sauvegarde. Avec une clé du connecteur, vérifiez dans **Réglages → DIRSCHL Backup** si ce Mac est associé."
     ],
     "note": "La taille affichée est une estimation avant compression. Elle aide à prévoir l’espace libre nécessaire."
   },
